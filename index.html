@@ -7,6 +7,7 @@
 <meta name="description" content="شاشة حية لإحصائيات قنوات يوتيوب وصفحات فيسبوك وإنستجرام وتيك توك.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b0c0f">
+<script>(function(){try{if(localStorage.getItem('lang')==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr';}}catch(e){}})();</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='13' height='13' rx='3.5' fill='%23ff2d4a'/%3E%3Crect x='17' y='2' width='13' height='13' rx='3.5' fill='%233d8bff'/%3E%3Crect x='2' y='17' width='13' height='13' rx='3.5' fill='%23e4407a'/%3E%3Crect x='17' y='17' width='13' height='13' rx='3.5' fill='%2325f4ee'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,7 +58,7 @@ h1{font:700 2.05rem/1.1 var(--fd)}
 .live.bad{background:rgba(255,176,32,.12);color:var(--warn)}
 @keyframes ping{from{transform:scale(1);opacity:.75}to{transform:scale(3.4);opacity:0}}
 #upd{color:var(--mu);font-size:1.12rem}
-.clock{justify-self:end;text-align:left}
+.clock{justify-self:end;text-align:end}
 .time{direction:ltr;display:flex;align-items:baseline;gap:.15rem;font:700 2.6rem/1 var(--fd)}
 .time .s{display:inline-block;width:1.3em;color:var(--mu);font-weight:500}
 .time .s.t{animation:sec .5s var(--ease)}
@@ -156,7 +157,7 @@ h1{font:700 2.05rem/1.1 var(--fd)}
 .nm p{color:var(--mu);font-size:1.1rem;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ch-main{position:relative;display:flex;align-items:baseline;gap:.6rem}
 .ch-main .u{color:var(--mu);font-size:1.15rem}
-.ch-stats{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:.8rem;padding-top:.65rem;border-top:1px solid var(--ln)}
+.ch-stats{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,.85fr);gap:.8rem;padding-top:.65rem;border-top:1px solid var(--ln)}
 .ch-stats>div{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
 .ch-stats p{color:var(--mu);font-size:1.1rem}
 .trend{position:relative;flex:1 1 2.2rem;min-height:2.2rem;max-height:7rem;display:flex;flex-direction:column;justify-content:flex-end}
@@ -202,7 +203,7 @@ h1{font:700 2.05rem/1.1 var(--fd)}
 .pc-stack{display:grid;height:100%}
 .acct{grid-area:1/1;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;align-content:space-between;column-gap:1rem;row-gap:.3rem;opacity:0;transform:translateY(-.7rem);transition:opacity .8s var(--ease),transform .8s var(--ease);pointer-events:none}
 .acct.on{opacity:1;transform:none}
-.acct .pc-nm{grid-column:1;padding-inline-end:9rem}
+.acct .pc-nm{grid-column:1/-1;padding-inline-end:9rem}
 .acct .goal{grid-column:1/-1;padding-top:.4rem;align-self:end}
 .pc-chip{position:absolute;top:.8rem;left:1.4rem;z-index:2;display:inline-flex;align-items:center;gap:.45rem;font-size:1.1rem;color:var(--ok);white-space:nowrap}
 .pc-chip i{width:.62rem;height:.62rem;border-radius:50%;background:currentColor}
@@ -214,9 +215,10 @@ h1{font:700 2.05rem/1.1 var(--fd)}
 .pc-num .odo{font-size:2.4rem;font-weight:700}
 .pc-num .ap{font:600 2rem var(--fd);color:var(--mu)}
 .pc-num>span{color:var(--mu);font-size:1.15rem}
-.pc-sec{grid-column:2;grid-row:2;text-align:left;align-self:end;display:flex;flex-direction:column;align-items:flex-end}
+.pc-sec{grid-column:2;grid-row:2;align-self:end;display:flex;gap:2rem}
+.pc-sec>div{display:flex;flex-direction:column;align-items:flex-end;text-align:end}
 .pc-sec .odo{font-size:1.8rem;font-weight:700}
-.pc-sec>span{color:var(--mu);font-size:1.1rem}
+.pc-sec span{color:var(--mu);font-size:1.1rem;white-space:nowrap}
 .pc[data-p=fb]{background:linear-gradient(180deg,rgba(61,139,255,.09),rgba(255,255,255,.015))}
 .pc[data-p=ig]{background:linear-gradient(180deg,rgba(228,64,122,.09),rgba(255,255,255,.015))}
 .pc[data-p=tt]{background:linear-gradient(180deg,rgba(37,244,238,.07),rgba(255,255,255,.015))}
@@ -235,14 +237,32 @@ h1{font:700 2.05rem/1.1 var(--fd)}
 .ring circle{fill:none;stroke-width:3;stroke:rgba(255,255,255,.12)}
 .ring .rp{stroke:var(--ok);stroke-dasharray:97.4;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
 
-#fs{position:fixed;left:19rem;top:2rem;z-index:5;font:600 1.1rem var(--f);color:var(--ink);background:rgba(20,22,27,.92);border:1px solid var(--ln);border-radius:.7rem;padding:.6rem 1.1rem;cursor:pointer;opacity:0;transition:opacity .4s}
-body:not(.idle) #fs{opacity:1}
-#fs:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+.ctl{position:fixed;left:19rem;top:2rem;z-index:5;display:flex;gap:.6rem;opacity:0;transition:opacity .4s}
+body:not(.idle) .ctl{opacity:1}
+.ctl button{font:600 1.1rem var(--f);color:var(--ink);background:rgba(20,22,27,.92);border:1px solid var(--ln);border-radius:.7rem;padding:.6rem 1.1rem;cursor:pointer}
+.ctl button:hover{border-color:rgba(255,255,255,.3)}
+.ctl button:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+#lang{font-family:var(--fd)}
 
 .intro #top{animation:down 1s var(--ease) both}
 .intro .total,.intro .spot,.intro .band-h,.intro #ticker{animation:rise 1.1s var(--ease) both}
 .intro .spot{animation-delay:.12s}.intro #ticker{animation-delay:.6s}
 @keyframes down{from{opacity:0;transform:translateY(-1.2rem)}to{opacity:1;transform:none}}
+
+/* English (left-to-right) */
+[dir=ltr] .slide::after{background:linear-gradient(0deg,rgba(7,8,10,.97) 6%,rgba(7,8,10,.6) 42%,rgba(7,8,10,.08) 78%),linear-gradient(90deg,rgba(7,8,10,.55),transparent 65%)}
+[dir=ltr] .slide.vert .pst{left:auto;right:2.2rem}
+[dir=ltr] .slide.vert .sl-info{left:2rem;right:12rem;right:calc(2.2rem + (100cqh - 2.4rem) * 9 / 16 + 2rem)}
+[dir=ltr] .spot-tag{right:auto;left:1.4rem}
+[dir=ltr] .band-h .ln{background:linear-gradient(to right,var(--ln),transparent)}
+[dir=ltr] .ch-delta{left:auto;right:0;padding:0 .3rem .2rem 0;background:linear-gradient(270deg,rgba(17,19,23,.85) 70%,transparent)}
+[dir=ltr] .nm p,[dir=ltr] .pc-nm p{text-align:left}
+[dir=ltr] .pc-chip{left:auto;right:1.4rem}
+[dir=ltr] .g-b i{background:linear-gradient(90deg,#ffb020,#ffd76e)}
+[dir=ltr] .tk-track{animation-name:tkl}
+[dir=ltr] .ctl{left:auto;right:19rem}
+[dir=ltr] h1,[dir=ltr] .band-h h2{letter-spacing:-.01em}
+@keyframes tkl{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
 @media (max-aspect-ratio:1/1){
   html{font-size:calc(100vw / 34)}
@@ -280,13 +300,13 @@ body:not(.idle) #fs{opacity:1}
     <div class="brand">
       <div class="mark" aria-hidden="true"><i class="m-yt"></i><i class="m-fb"></i><i class="m-ig"></i><i class="m-tt"></i></div>
       <div>
-        <h1>إحصائيات القنوات</h1>
-        <p class="sub">المالك: <b>عبدالله إيهاب فتحي</b></p>
+        <h1 data-en="Channel Stats">إحصائيات القنوات</h1>
+        <p class="sub" data-en="Owner: &lt;b&gt;Abdullah Ehab Fathi&lt;/b&gt;">المالك: <b>عبدالله إيهاب فتحي</b></p>
       </div>
     </div>
     <div class="status">
       <span class="live" id="live"><i></i><b id="liveT">مباشر</b></span>
-      <span id="upd">جارٍ الاتصال بالمنصات…</span>
+      <span id="upd" data-en="Connecting to the platforms…">جارٍ الاتصال بالمنصات…</span>
     </div>
     <div class="clock">
       <div class="time"><span id="hm">--:--</span><span class="s" id="sec">:--</span><span class="ap" id="ap"></span></div>
@@ -297,27 +317,27 @@ body:not(.idle) #fs{opacity:1}
   <section id="hero">
     <div class="total card">
       <div class="tmain">
-        <p class="lbl">إجمالي المشتركين والمتابعين على كل المنصات</p>
+        <p class="lbl" data-en="Total subscribers &amp; followers across all platforms">إجمالي المشتركين والمتابعين على كل المنصات</p>
         <div class="tnum"><div class="odo xl" id="tot"></div></div>
         <div class="mix" id="mix"><i class="k-yt"></i><i class="k-fb"></i><i class="k-ig"></i><i class="k-tt"></i></div>
         <div class="legend" id="legend"></div>
         <p class="note" id="tnote"></p>
       </div>
       <div class="kpis">
-        <div><p class="lbl">مشاهدات يوتيوب</p><div class="odo md" id="kViews"></div></div>
-        <div><p class="lbl">الفيديوهات والمنشورات</p><div class="odo md" id="kPosts"></div></div>
-        <div><p class="lbl">القنوات والصفحات</p><div class="odo md" id="kCh"></div></div>
+        <div><p class="lbl" data-en="YouTube views">مشاهدات يوتيوب</p><div class="odo md" id="kViews"></div></div>
+        <div><p class="lbl" data-en="Videos &amp; posts">الفيديوهات والمنشورات</p><div class="odo md" id="kPosts"></div></div>
+        <div><p class="lbl" data-en="Channels &amp; pages">القنوات والصفحات</p><div class="odo md" id="kCh"></div></div>
       </div>
     </div>
     <div class="spot card" id="spot">
-      <div id="slides"><div class="empty">جارٍ تحميل أحدث الفيديوهات…</div></div>
-      <div class="spot-tag"><span>الأعلى مشاهدة · ريلز وشورتس</span><b id="slideN"></b></div>
+      <div id="slides"><div class="empty" data-en="Loading the most viewed…">جارٍ تحميل الأعلى مشاهدة…</div></div>
+      <div class="spot-tag"><span data-en="Most viewed · Reels &amp; Shorts">الأعلى مشاهدة · ريلز وشورتس</span><b id="slideN"></b></div>
       <div class="spot-bar" id="sbar"></div>
     </div>
   </section>
 
   <section class="band">
-    <div class="band-h"><svg><use href="#i-yt"/></svg><h2>يوتيوب</h2><p id="ytSum"></p><span class="ln"></span></div>
+    <div class="band-h"><svg><use href="#i-yt"/></svg><h2 data-en="YouTube">يوتيوب</h2><p id="ytSum"></p><span class="ln"></span></div>
     <div class="cards" id="ytCards"></div>
   </section>
 
@@ -326,22 +346,31 @@ body:not(.idle) #fs{opacity:1}
   </section>
 
   <footer id="ticker">
-    <div class="tk-lbl">الآن</div>
+    <div class="tk-lbl" data-en="NOW">الآن</div>
     <div class="tk-win"><div class="tk-track" id="tk"></div></div>
     <div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="rp" id="rp" cx="18" cy="18" r="15.5"/></svg><span id="rt"></span></div>
   </footer>
 </main>
-<button id="fs" type="button">ملء الشاشة</button>
+<div class="ctl"><button id="fs" type="button" data-en="Fullscreen">ملء الشاشة</button></div>
 
 <script>
 {
 const API = 'https://script.google.com/macros/s/AKfycbxYuDdj3kSzgcB1Xf-mEz8zlB8aAvJ_Sn9CcswiI9XF9-EY-IB6tZ36fcTQ13mjyiJg/exec?s=1';
 const POLL = 30000, SLIDE = 9000, STILL = /[?&]still/.test(location.search);
+// اللغة: عبدالله بس اللي يغيّرها من لينكه السري في الـ Apps Script؛ الشاشة بتاخدها من البيانات (j.lang)
+const LANG = (() => { try { return localStorage.getItem('lang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })();
+const EN = LANG === 'en';
+const L = (ar, en) => EN ? en : ar;
+document.documentElement.lang = LANG;
+document.documentElement.dir = EN ? 'ltr' : 'rtl';
+if (EN) { document.title = 'Channel Stats'; document.querySelectorAll('[data-en]').forEach(e => { e.innerHTML = e.dataset.en; }); }
+// قنوات يوتيوب المخفية (طلب عبدالله 11/12)
+const YT_HIDE = /^@?(egystarkids|egystaranime)$/i;
 
 // أرقام آخر قراءة يدوية للمنصات اللي لسه مش مربوطة بالتحديث التلقائي
 
 const MANUAL = { at: '2026-12-11T18:42:00Z', items: [
-  { p: 'fb', n: 'آية واحدة | قصص وتلاوات', h: 'صفحة فيسبوك', f: 6300, approx: 1 },
+  { p: 'fb', n: 'آية واحدة | قصص وتلاوات', h: L('صفحة فيسبوك', 'Facebook page'), f: 6300, approx: 1 },
   { p: 'ig', n: 'آية واحدة | تلاوات', h: '@ayah.wahda.tilawa', f: 100, posts: 43 },
   { p: 'ig', n: "EGY'STAR", h: '@egys.tar', f: 8, posts: 21 },
   { p: 'tt', n: 'Then & Wise', h: '@thenandwise', f: 114, likes: 1861, vids: 73, views: 14130 },
@@ -350,11 +379,12 @@ const MANUAL = { at: '2026-12-11T18:42:00Z', items: [
 
 // أهداف الربح لكل منصة (شروط البرامج الرسمية؛ تتغير من هنا)
 const GOALS = {
-  yt: { t: 'برنامج شركاء يوتيوب', subs: 1000, s90: 10000000 },
-  fb: { t: 'نجوم فيسبوك · 500 متابع لمدة 30 يومًا', fol: 500, streakEnd: '2026-12-22' },
-  ig: { t: 'هدايا إنستجرام · 500 متابع', fol: 500 },
-  tt: { t: 'البث المباشر والهدايا · 1,000 متابع', fol: 1000 }
+  yt: { t: L('برنامج شركاء يوتيوب', 'YouTube Partner Program'), subs: 1000, s90: 10000000 },
+  fb: { t: L('نجوم فيسبوك · 500 متابع لمدة 30 يومًا', 'Facebook Stars · 500 followers for 30 days'), fol: 500, streakEnd: '2026-12-22' },
+  ig: { t: L('هدايا إنستجرام · 500 متابع', 'Instagram Gifts · 500 followers'), fol: 500 },
+  tt: { t: L('البث المباشر والهدايا · 1,000 متابع', 'LIVE & Gifts · 1,000 followers'), fol: 1000 }
 };
+const GT = L('<b>هدف الربح</b> · ', '<b>Earning goal</b> · ');
 
 // الحسابات اللي تظهر في كروت فيسبوك/إنستجرام/تيك توك (طلب عبدالله 11/12: آية واحدة + Then & Wise بس)
 const SHOW = {
@@ -368,7 +398,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const NF = new Intl.NumberFormat('en-US');
 const fmt = n => NF.format(Math.round(n));
-const fmtC = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + ' مليون' : n >= 1e4 ? Math.round(n / 1e3) + ' ألف' : fmt(n);
+const fmtC = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + L(' مليون', 'M') : n >= 1e4 ? Math.round(n / 1e3) + L(' ألف', 'K') : fmt(n);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sum = (a, f) => a.reduce((s, x) => s + (+f(x) || 0), 0);
 const TZ = 'Africa/Cairo';
@@ -382,9 +412,12 @@ const NOUN = {
   hr: ['ساعة', 'ساعتين', 'ساعات', 'ساعة'],
   day: ['يوم', 'يومين', 'أيام', 'يومًا'],
   mon: ['شهر', 'شهرين', 'أشهر', 'شهرًا'],
-  yr: ['سنة', 'سنتين', 'سنوات', 'سنة']
+  yr: ['سنة', 'سنتين', 'سنوات', 'سنة'],
+  like: ['إعجاب', 'إعجابان', 'إعجابات', 'إعجابًا']
 };
+const NOUN_EN = { sub: ['subscriber', 'subscribers'], view: ['view', 'views'], fol: ['follower', 'followers'], sec: ['second', 'seconds'], min: ['minute', 'minutes'], hr: ['hour', 'hours'], day: ['day', 'days'], mon: ['month', 'months'], yr: ['year', 'years'], like: ['like', 'likes'] };
 function noun(n, k) {
+  if (EN) return Math.abs(Math.round(n)) === 1 ? NOUN_EN[k][0] : NOUN_EN[k][1];
   const a = NOUN[k]; n = Math.abs(Math.round(n)); const r = n % 100;
   if (n === 2) return a[1];
   if (r >= 3 && r <= 10) return a[2];
@@ -392,26 +425,27 @@ function noun(n, k) {
   return a[0];
 }
 // "ساعة" / "ساعتين" / "3 ساعات" / "11 ساعة"
-function span(n, k) { return n === 1 ? NOUN[k][0] : n === 2 ? NOUN[k][1] : n + ' ' + noun(n, k); }
+function span(n, k) { if (EN) return n + ' ' + noun(n, k); return n === 1 ? NOUN[k][0] : n === 2 ? NOUN[k][1] : n + ' ' + noun(n, k); }
+const AGO = x => EN ? x + ' ago' : 'منذ ' + x;
 function ago(ms) {
   const s = Math.max(0, Math.round(ms / 1000));
-  if (s < 60) return 'الآن';
-  const m = Math.round(s / 60); if (m < 60) return 'منذ ' + span(m, 'min');
-  const h = Math.round(m / 60); if (h < 24) return 'منذ ' + span(h, 'hr');
-  const d = Math.round(h / 24); if (d < 30) return 'منذ ' + span(d, 'day');
-  const mo = Math.round(d / 30); if (mo < 12) return 'منذ ' + span(mo, 'mon');
-  return 'منذ ' + span(Math.round(mo / 12), 'yr');
+  if (s < 60) return L('الآن', 'just now');
+  const m = Math.round(s / 60); if (m < 60) return AGO(span(m, 'min'));
+  const h = Math.round(m / 60); if (h < 24) return AGO(span(h, 'hr'));
+  const d = Math.round(h / 24); if (d < 30) return AGO(span(d, 'day'));
+  const mo = Math.round(d / 30); if (mo < 12) return AGO(span(mo, 'mon'));
+  return AGO(span(Math.round(mo / 12), 'yr'));
 }
 const dayKey = t => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(t);
 function dayAgo(iso) {
   const t = new Date(iso), n = new Date();
   const a = Date.parse(dayKey(t)), b = Date.parse(dayKey(n)), d = Math.round((b - a) / 864e5);
-  if (d <= 0) return 'اليوم';
-  if (d === 1) return 'أمس';
-  return 'منذ ' + span(d, 'day');
+  if (d <= 0) return L('اليوم', 'today');
+  if (d === 1) return L('أمس', 'yesterday');
+  return AGO(span(d, 'day'));
 }
-const fullDate = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-const shortDate = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: TZ, day: 'numeric', month: 'long' });
+const fullDate = new Intl.DateTimeFormat(L('ar-EG-u-nu-latn', 'en-GB'), { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const shortDate = new Intl.DateTimeFormat(L('ar-EG-u-nu-latn', 'en-GB'), { timeZone: TZ, day: 'numeric', month: 'long' });
 const clockFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
 
 /* ---------- odometer ---------- */
@@ -444,9 +478,9 @@ let ytKey = '', othKey = '', slideKey = '', slides = [], cur = -1, slideTimer = 
 function others(j) {
   const m = j && j.meta;
   let fb = MANUAL.items.filter(x => x.p === 'fb'), ig = MANUAL.items.filter(x => x.p === 'ig');
-  if (m && Array.isArray(m.fb) && m.fb.length) fb = m.fb.map(x => ({ p: 'fb', n: x.n, h: 'صفحة فيسبوك', f: x.f, likes: x.likes, v28: x.v28, live: 1 }));
+  if (m && Array.isArray(m.fb) && m.fb.length) fb = m.fb.map(x => ({ p: 'fb', n: x.n, h: L('صفحة فيسبوك', 'Facebook page'), f: x.f, likes: x.likes, v28: x.v28, live: 1 }));
   if (m && Array.isArray(m.ig) && m.ig.length) {
-    const live = m.ig.map(x => ({ p: 'ig', n: x.n || x.h, h: '@' + x.h, f: x.f, posts: x.posts, v28: x.v28, live: 1 }));
+    const live = m.ig.map(x => ({ p: 'ig', n: x.n || x.h, h: '@' + x.h, f: x.f, posts: x.posts, likes: x.likes, v28: x.v28, live: 1 }));
     const have = new Set(live.map(x => x.h.toLowerCase()));
     ig = [...live, ...ig.filter(x => !have.has(x.h.toLowerCase()))];
   }
@@ -462,7 +496,7 @@ function delta(c, t) {
   if (mins < 45) return null;
   return { views: c.views - base[2], subs: c.subs == null || base[1] < 0 ? 0 : c.subs - base[1], mins };
 }
-const spanTxt = mins => mins >= 23.5 * 60 ? 'خلال آخر 24 ساعة' : 'خلال آخر ' + span(Math.max(1, Math.round(mins / 60)), 'hr');
+const spanTxt = mins => mins >= 23.5 * 60 ? L('خلال آخر 24 ساعة', 'in the last 24 hours') : L('خلال آخر ', 'in the last ') + span(Math.max(1, Math.round(mins / 60)), 'hr');
 
 function bump(el, diff, key, label) {
   if (!el || !(diff > 0)) return;
@@ -479,19 +513,19 @@ function bump(el, diff, key, label) {
 /* ---------- render ---------- */
 function apply(j) {
   const t = j.t || Date.now();
-  const yt = (j.yt || []).filter(c => !c.err).sort((a, b) => (b.subs || 0) - (a.subs || 0));
+  const yt = (j.yt || []).filter(c => !c.err && !YT_HIDE.test(c.h || '')).sort((a, b) => (b.subs || 0) - (a.subs || 0));
   const oth = others(j);
   const fb = oth.filter(o => o.p === 'fb'), ig = oth.filter(o => o.p === 'ig'), tt = oth.filter(o => o.p === 'tt');
   const P = [
-    { k: 'yt', n: 'يوتيوب', v: sum(yt, c => c.subs) },
-    { k: 'fb', n: 'فيسبوك', v: sum(fb, o => o.f) },
-    { k: 'ig', n: 'إنستجرام', v: sum(ig, o => o.f) },
-    { k: 'tt', n: 'تيك توك', v: sum(tt, o => o.f) }
+    { k: 'yt', n: L('يوتيوب', 'YouTube'), v: sum(yt, c => c.subs) },
+    { k: 'fb', n: L('فيسبوك', 'Facebook'), v: sum(fb, o => o.f) },
+    { k: 'ig', n: L('إنستجرام', 'Instagram'), v: sum(ig, o => o.f) },
+    { k: 'tt', n: L('تيك توك', 'TikTok'), v: sum(tt, o => o.f) }
   ];
   const total = sum(P, p => p.v), views = sum(yt, c => c.views);
   const posts = sum(yt, c => c.vids) + sum(ig, o => o.posts) + sum(tt, o => o.vids);
 
-  if (prev.total != null && total > prev.total) events.unshift({ t: Date.now(), html: 'ارتفع إجمالي المتابعين إلى <b>' + fmt(total) + '</b>' });
+  if (prev.total != null && total > prev.total) events.unshift({ t: Date.now(), html: L('ارتفع إجمالي المتابعين إلى <b>', 'Total followers reached <b>') + fmt(total) + '</b>' });
   prev.total = total;
   odo($('#tot'), total);
   odo($('#kViews'), views);
@@ -501,12 +535,13 @@ function apply(j) {
   P.forEach((p, i) => { mx[i].style.width = total ? (p.v / total * 100).toFixed(2) + '%' : '0'; mx[i].style.display = p.v ? '' : 'none'; });
   $('#legend').innerHTML = P.filter(p => p.v).map(p =>
     '<span><svg><use href="#i-' + p.k + '"/></svg>' + p.n + ' <b>' + (p.k === 'fb' && fb.some(o => o.approx) ? '≈ ' : '') + fmt(p.v) + '</b></span>').join('');
-  const PN = { fb: 'فيسبوك', ig: 'إنستجرام', tt: 'تيك توك' };
-  const liveP = ['يوتيوب', ...[...new Set(oth.filter(o => o.live).map(o => PN[o.p]))]];
-  const man = oth.filter(o => !o.live).map(o => o.p === 'tt' ? 'تيك توك' : o.h);
-  $('#tnote').textContent = 'مباشر: ' + liveP.join('، ') + (man.length ? ' · قراءة يدوية (' + shortDate.format(new Date(MANUAL.at)) + '): ' + man.join('، ') : '');
+  const PN = { fb: L('فيسبوك', 'Facebook'), ig: L('إنستجرام', 'Instagram'), tt: L('تيك توك', 'TikTok') };
+  const liveP = [L('يوتيوب', 'YouTube'), ...[...new Set(oth.filter(o => o.live).map(o => PN[o.p]))]];
+  const man = oth.filter(o => !o.live).map(o => o.p === 'tt' ? PN.tt : o.h);
+  const sep = L('، ', ', ');
+  $('#tnote').textContent = L('مباشر: ', 'Live: ') + liveP.join(sep) + (man.length ? L(' · قراءة يدوية (', ' · Manual reading (') + shortDate.format(new Date(MANUAL.at)) + '): ' + man.join(sep) : '');
 
-  $('#ytSum').innerHTML = '<b>' + yt.length + '</b> قنوات · <b>' + fmt(P[0].v) + '</b> ' + noun(P[0].v, 'sub') + ' · <b>' + fmt(views) + '</b> ' + noun(views, 'view');
+  $('#ytSum').innerHTML = '<b>' + yt.length + '</b> ' + L('قنوات', yt.length === 1 ? 'channel' : 'channels') + ' · <b>' + fmt(P[0].v) + '</b> ' + noun(P[0].v, 'sub') + ' · <b>' + fmt(views) + '</b> ' + noun(views, 'view');
   if ($('#othSum')) $('#othSum').innerHTML = '<b>' + oth.length + '</b> حسابات · <b>' + fmt(P[1].v + P[2].v + P[3].v) + '</b> ' + noun(P[1].v + P[2].v + P[3].v, 'fol');
 
   renderYt(yt, t);
@@ -525,7 +560,7 @@ function renderYt(yt, t) {
       '<article class="ch card rise" data-id="' + esc(c.id) + '" style="--i:' + i + '">' +
         '<div class="ch-h"><img class="av" src="' + esc(c.av) + '" alt="" referrerpolicy="no-referrer"><div class="nm"><h3>' + esc(c.n) + '</h3><p dir="ltr">' + esc(c.h) + '</p></div></div>' +
         '<div class="ch-main"><div class="odo lg" data-k="subs"></div><span class="u" data-k="su"></span></div>' +
-        '<div class="ch-stats"><div><p>المشاهدات</p><div class="odo sm" data-k="views"></div></div><div><p>الفيديوهات</p><div class="odo sm" data-k="vids"></div></div></div>' +
+        '<div class="ch-stats"><div><p>' + L('المشاهدات', 'Views') + '</p><div class="odo sm" data-k="views"></div></div><div><p>' + L('الإعجابات', 'Likes') + '</p><div class="odo sm" data-k="likes"></div></div><div><p>' + L('الفيديوهات', 'Videos') + '</p><div class="odo sm" data-k="vids"></div></div></div>' +
         '<div class="trend"><svg class="spark" data-k="spark"></svg><p class="ch-delta" data-k="delta"></p></div>' +
         '<div class="goal" data-k="goal"></div>' +
       '</article>').join('');
@@ -535,27 +570,28 @@ function renderYt(yt, t) {
     const o = prev['yt:' + c.id];
     const se = $('[data-k=subs]', el), ve = $('[data-k=views]', el);
     if (o) {
-      if (c.subs != null && o.subs != null && c.subs > o.subs) bump(se, c.subs - o.subs, 0, 'قناة <b>' + esc(c.n) + '</b>: <b>+' + fmt(c.subs - o.subs) + '</b> ' + noun(c.subs - o.subs, 'sub') + ' جدد الآن');
+      if (c.subs != null && o.subs != null && c.subs > o.subs) bump(se, c.subs - o.subs, 0, L('قناة ', '') + '<b>' + esc(c.n) + '</b>: <b>+' + fmt(c.subs - o.subs) + '</b> ' + L(noun(c.subs - o.subs, 'sub') + ' جدد الآن', 'new ' + noun(c.subs - o.subs, 'sub')));
       else if (c.views > o.views) bump(ve, c.views - o.views);
     }
     prev['yt:' + c.id] = { subs: c.subs, views: c.views };
     odo(se, c.subs);
-    $('[data-k=su]', el).textContent = c.subs == null ? 'المشتركون مخفيون' : noun(c.subs, 'sub');
+    $('[data-k=su]', el).textContent = c.subs == null ? L('المشتركون مخفيون', 'subscribers hidden') : noun(c.subs, 'sub');
     odo(ve, c.views);
+    odo($('[data-k=likes]', el), c.likes == null ? null : c.likes);
     odo($('[data-k=vids]', el), c.vids);
     const d = delta(c, t), de = $('[data-k=delta]', el);
-    de.innerHTML = !d ? 'منحنى النمو يبدأ خلال ساعة'
+    de.innerHTML = !d ? L('منحنى النمو يبدأ خلال ساعة', 'Growth curve starts within an hour')
       : d.views > 0 || d.subs > 0
         ? (d.views > 0 ? '<b>+' + fmt(d.views) + '</b> ' + noun(d.views, 'view') : '') + (d.views > 0 && d.subs > 0 ? ' · ' : '') + (d.subs > 0 ? '<b>+' + fmt(d.subs) + '</b> ' + noun(d.subs, 'sub') : '') + ' ' + spanTxt(d.mins)
-        : 'بانتظار تحديث يوتيوب للإجمالي';
+        : L('بانتظار تحديث يوتيوب للإجمالي', 'Waiting for YouTube to update totals');
     const sp = $('[data-k=spark]', el);
     sp._pts = (c.hist || []).map(p => [p[0], p[2]]);
     const nowM = t / 60000;
     if (!sp._pts.length || nowM - sp._pts[sp._pts.length - 1][0] > 1) sp._pts.push([nowM, c.views]);
     drawSpark(sp);
-    setGoal($('[data-k=goal]', el), '<b>هدف الربح</b> · ' + GOALS.yt.t, [
-      ['المشتركون', c.subs || 0, GOALS.yt.subs, fmt(GOALS.yt.subs - (c.subs || 0))],
-      ['Shorts 90 يومًا', c.s90 || 0, GOALS.yt.s90, '≈ ' + fmtC(GOALS.yt.s90 - (c.s90 || 0))]
+    setGoal($('[data-k=goal]', el), GT + GOALS.yt.t, [
+      [L('المشتركون', 'Subscribers'), c.subs || 0, GOALS.yt.subs, fmt(GOALS.yt.subs - (c.subs || 0))],
+      [L('Shorts 90 يومًا', 'Shorts · 90 days'), c.s90 || 0, GOALS.yt.s90, '≈ ' + fmtC(GOALS.yt.s90 - (c.s90 || 0))]
     ]);
   });
 }
@@ -569,7 +605,7 @@ function setGoal(box, title, rows) {
   box.innerHTML = '<p class="g-t">' + title + '</p>' + rows.map(r => {
     const ok = r[1] >= r[2], pct = Math.max(1.5, Math.min(100, r[1] / r[2] * 100));
     return '<div class="g-row' + (ok ? ' ok' : '') + '"><span class="g-l">' + r[0] + '</span><span class="g-b"><i style="width:' + (first ? 0 : pct.toFixed(1)) + '%" data-w="' + pct.toFixed(1) + '"></i></span>' +
-      '<span class="g-v' + (ok ? ' ok' : '') + '">' + (ok ? 'مكتمل' : 'متبقٍ ' + r[3]) + '</span></div>';
+      '<span class="g-v' + (ok ? ' ok' : '') + '">' + (ok ? L('مكتمل', 'Done') : L('متبقٍ ' + r[3], r[3] + ' to go')) + '</span></div>';
   }).join('');
   if (first) requestAnimationFrame(() => requestAnimationFrame(() => $$('.g-b i', box).forEach(i => { i.style.width = i.dataset.w + '%'; })));
 }
@@ -601,11 +637,11 @@ const PLAT = [{ p: 'fb', u: 'صفحات' }, { p: 'ig', u: 'حسابات' }, { p:
 const OSLIDE = 3500;
 let oRot = {}, oTick = 0, oTimer = 0, acctEls = new Map();
 function acctHtml(o) {
-  const extra = o.p === 'ig' && o.posts != null ? o.posts + ' منشورًا' : o.p === 'tt' && o.likes != null ? fmt(o.likes) + ' إعجابًا' : '';
+  const extra = o.p === 'ig' && o.posts != null ? L(o.posts + ' منشورًا', o.posts + ' posts') : o.p === 'tt' && o.vids != null ? L(o.vids + ' فيديو', o.vids + ' videos') : '';
   return '<div class="acct" data-live="' + (o.live ? 1 : 0) + '">' +
     '<div class="pc-nm"><h3>' + esc(o.n) + '</h3><p><bdi>' + esc(o.h) + '</bdi>' + (extra ? ' · ' + extra : '') + '</p></div>' +
     '<div class="pc-num">' + (o.approx ? '<span class="ap">≈</span>' : '') + '<div class="odo" data-k="f"></div><span data-k="fl"></span></div>' +
-    '<div class="pc-sec"><div class="odo" data-k="v"></div><span data-k="vl"></span></div>' +
+    '<div class="pc-sec"><div><div class="odo" data-k="lk"></div><span>' + L('الإعجابات', 'Likes') + '</span></div><div><div class="odo" data-k="v"></div><span data-k="vl"></span></div></div>' +
     '<div class="goal" data-k="goal"></div>' +
   '</div>';
 }
@@ -616,8 +652,8 @@ function rotShow(p) {
     accts.forEach((x, j) => x.classList.toggle('on', j === i));
     const live = on && on.dataset.live === '1';
     card.classList.toggle('man', !live);
-    $('[data-k=live]', card).textContent = live ? 'مباشر' : 'يدوي';
-    $('[data-k=pos]', card).textContent = accts.length > 1 ? '· ' + (i + 1) + ' من ' + accts.length : '';
+    $('[data-k=live]', card).textContent = live ? L('مباشر', 'Live') : L('يدوي', 'Manual');
+    $('[data-k=pos]', card).textContent = accts.length > 1 ? '· ' + (i + 1) + L(' من ', ' of ') + accts.length : '';
   });
 }
 function rotTick() {
@@ -648,19 +684,20 @@ function renderOth(oth) {
   oth.forEach(o => {
     const el = acctEls.get(o.p + o.h + o.n); if (!el) return;
     const k = 'o:' + o.p + o.h + o.n, fe = $('[data-k=f]', el);
-    if (prev[k] != null && o.f > prev[k]) bump(fe, o.f - prev[k], 0, '<b>' + esc(o.n) + '</b>: <b>+' + fmt(o.f - prev[k]) + '</b> ' + noun(o.f - prev[k], 'fol') + ' جدد الآن');
+    if (prev[k] != null && o.f > prev[k]) bump(fe, o.f - prev[k], 0, '<b>' + esc(o.n) + '</b>: <b>+' + fmt(o.f - prev[k]) + '</b> ' + L(noun(o.f - prev[k], 'fol') + ' جدد الآن', 'new ' + noun(o.f - prev[k], 'fol')));
     prev[k] = o.f;
     odo(fe, o.f);
     $('[data-k=fl]', el).textContent = noun(o.f, 'fol');
+    odo($('[data-k=lk]', el), o.likes == null ? null : o.likes);
     const vv = o.p === 'tt' ? o.views : o.v28;
     odo($('[data-k=v]', el), vv == null ? null : vv);
-    $('[data-k=vl]', el).textContent = o.p === 'tt' ? 'المشاهدات' : vv == null ? 'المشاهدات' : 'مشاهدات 28 يومًا';
+    $('[data-k=vl]', el).textContent = o.p === 'tt' || vv == null ? L('المشاهدات', 'Views') : L('مشاهدات 28 يومًا', 'Views · 28 days');
     const G = GOALS[o.p];
     if (o.p === 'fb' && G.streakEnd && /آية واحدة/.test(o.n) && o.f >= G.fol) {
       const left = Math.max(0, Math.ceil((Date.parse(G.streakEnd + 'T00:00:00+02:00') - Date.now()) / 864e5));
-      setGoal($('[data-k=goal]', el), '<b>هدف الربح</b> · ' + G.t, [['المدة', 30 - Math.min(30, left), 30, span(left, 'day')]]);
+      setGoal($('[data-k=goal]', el), GT + G.t, [[L('المدة', 'Streak'), 30 - Math.min(30, left), 30, span(left, 'day')]]);
     } else {
-      setGoal($('[data-k=goal]', el), '<b>هدف الربح</b> · ' + G.t, [['المتابعون', o.f, G.fol, fmt(G.fol - o.f)]]);
+      setGoal($('[data-k=goal]', el), GT + G.t, [[L('المتابعون', 'Followers'), o.f, G.fol, fmt(G.fol - o.f)]]);
     }
   });
 }
@@ -686,7 +723,7 @@ function renderSlides(list, t) {
         '<div class="sl-info"><div class="sl-ch"><svg><use href="#i-' + v.p + '"/></svg>' + (v.av ? '<img src="' + esc(v.av) + '" alt="" referrerpolicy="no-referrer">' : '') + '<span>' + esc(v.ch) + '</span></div>' +
         '<h3 class="sl-ti">' + esc(v.ti) + '</h3>' +
         '<div class="sl-views"><b data-k="vw"></b><span>' + noun(v.views, 'view') + '</span><div class="sl-meta" data-k="meta"></div></div></div>' +
-      '</div>').join('') : '<div class="empty">جارٍ تحميل الأعلى مشاهدة…</div>';
+      '</div>').join('') : '<div class="empty">' + L('جارٍ تحميل الأعلى مشاهدة…', 'Loading the most viewed…') + '</div>';
     $$('.slide').forEach((el, i) => { if (list[i].p === 'yt') art(el, list[i].id); });
     $('#sbar').innerHTML = list.map(() => '<i><b></b></i>').join('');
     cur = -1; clearInterval(slideTimer);
@@ -697,8 +734,8 @@ function renderSlides(list, t) {
   $$('.slide').forEach((s, i) => {
     const v = slides[i]; if (!v) return;
     $('[data-k=vw]', s).textContent = fmt(v.views);
-    $('[data-k=meta]', s).innerHTML = (v.likes ? '<span><b>' + fmt(v.likes) + '</b> إعجاب</span>' : '') +
-      '<span>نُشر ' + ago(t - Date.parse(v.at)) + '</span>';
+    $('[data-k=meta]', s).innerHTML = (v.likes ? '<span><b>' + fmt(v.likes) + '</b> ' + noun(v.likes, 'like') + '</span>' : '') +
+      '<span>' + L('نُشر ', 'Posted ') + ago(t - Date.parse(v.at)) + '</span>';
   });
 }
 
@@ -715,7 +752,7 @@ function nextSlide() {
   ss.forEach((s, i) => s.classList.toggle('on', i === cur));
   bars.forEach((b, i) => { b.className = i < cur ? 'done' : ''; });
   if (bars[cur]) { void bars[cur].offsetWidth; bars[cur].className = 'on'; bars[cur].style.setProperty('--dur', SLIDE + 'ms'); }
-  $('#slideN').textContent = (cur + 1) + ' من ' + ss.length;
+  $('#slideN').textContent = (cur + 1) + L(' من ', ' of ') + ss.length;
   const id = slides[cur] && slides[cur].cid;
   $$('.ch').forEach(c => c.classList.toggle('hot', c.dataset.id === id));
 }
@@ -724,14 +761,14 @@ function buildTicker(yt, oth, views, t) {
   const it = [];
   events.filter(e => Date.now() - e.t < 30 * 60000).forEach(e => it.push(e.html));
   yt.filter(c => c.last).sort((a, b) => Date.parse(b.last.at) - Date.parse(a.last.at)).forEach(c =>
-    it.push('آخر فيديو على قناة <b>' + esc(c.n) + '</b>: «' + esc(c.last.ti) + '» — <b>' + fmt(c.last.views) + '</b> ' + noun(c.last.views, 'view') + ' · ' + dayAgo(c.last.at)));
+    it.push(L('آخر فيديو على قناة <b>', 'Latest on <b>') + esc(c.n) + '</b>: ' + L('«', '“') + esc(c.last.ti) + L('»', '”') + ' — <b>' + fmt(c.last.views) + '</b> ' + noun(c.last.views, 'view') + ' · ' + dayAgo(c.last.at)));
   if (yt.length) {
     const top = yt[0];
-    it.push('أكبر قناة على يوتيوب: <b>' + esc(top.n) + '</b> بـ <b>' + fmt(top.subs || 0) + '</b> ' + noun(top.subs || 0, 'sub'));
-    it.push('إجمالي مشاهدات قنوات يوتيوب: <b>' + fmt(views) + '</b> ' + noun(views, 'view'));
+    it.push(L('أكبر قناة على يوتيوب: <b>', 'Top YouTube channel: <b>') + esc(top.n) + L('</b> بـ <b>', '</b> with <b>') + fmt(top.subs || 0) + '</b> ' + noun(top.subs || 0, 'sub'));
+    it.push(L('إجمالي مشاهدات قنوات يوتيوب: <b>', 'Total YouTube views: <b>') + fmt(views) + '</b> ' + noun(views, 'view'));
   }
-  yt.forEach(c => { const d = delta(c, t); if (d && d.views > 0) it.push('قناة <b>' + esc(c.n) + '</b>: <b>+' + fmt(d.views) + '</b> ' + noun(d.views, 'view') + ' ' + spanTxt(d.mins)); });
-  oth.forEach(o => it.push(({ fb: 'صفحة فيسبوك', ig: 'حساب إنستجرام', tt: 'حساب تيك توك' })[o.p] + ' <b>' + esc(o.n) + '</b>: ' + (o.approx ? '≈ ' : '') + '<b>' + fmt(o.f) + '</b> ' + noun(o.f, 'fol')));
+  yt.forEach(c => { const d = delta(c, t); if (d && d.views > 0) it.push(L('قناة ', '') + '<b>' + esc(c.n) + '</b>: <b>+' + fmt(d.views) + '</b> ' + noun(d.views, 'view') + ' ' + spanTxt(d.mins)); });
+  oth.forEach(o => it.push(({ fb: L('صفحة فيسبوك', 'Facebook page'), ig: L('حساب إنستجرام', 'Instagram'), tt: L('حساب تيك توك', 'TikTok') })[o.p] + ' <b>' + esc(o.n) + '</b>: ' + (o.approx ? '≈ ' : '') + '<b>' + fmt(o.f) + '</b> ' + noun(o.f, 'fol')));
   const html = it.map(s => '<span>' + s + '</span>').join('');
   if (!tkNow) setTicker(html); else tkPending = html;
 }
@@ -752,19 +789,19 @@ function tick() {
   const p = {}; clockFmt.formatToParts(now).forEach(x => p[x.type] = x.value);
   $('#hm').textContent = p.hour + ':' + p.minute;
   const se = $('#sec'); se.textContent = ':' + p.second; se.classList.remove('t'); void se.offsetWidth; se.classList.add('t');
-  $('#ap').textContent = (p.dayPeriod || '').toUpperCase() === 'AM' ? 'ص' : 'م';
+  $('#ap').textContent = (p.dayPeriod || '').toUpperCase() === 'AM' ? L('ص', 'AM') : L('م', 'PM');
   $('#date').textContent = fullDate.format(now);
   const live = $('#live'), bad = failing && Date.now() - lastOk > 90000;
   live.classList.toggle('bad', bad);
-  $('#liveT').textContent = bad ? 'غير متصل' : 'مباشر';
-  if (bad) $('#upd').textContent = 'نحاول إعادة الاتصال بالمنصات…';
+  $('#liveT').textContent = bad ? L('غير متصل', 'OFFLINE') : L('مباشر', 'LIVE');
+  if (bad) $('#upd').textContent = L('نحاول إعادة الاتصال بالمنصات…', 'Reconnecting to the platforms…');
   else if (D) {
     const s = Math.max(0, Math.round((Date.now() - D.t) / 1000));
-    $('#upd').textContent = 'آخر تحديث للبيانات ' + (s < 60 ? (s < 2 ? 'الآن' : 'منذ ' + span(s, 'sec')) : ago(s * 1000));
+    $('#upd').textContent = L('آخر تحديث للبيانات ', 'Data updated ') + (s < 60 ? (s < 2 ? L('الآن', 'just now') : AGO(span(s, 'sec'))) : ago(s * 1000));
   }
   const left = Math.max(0, Math.ceil((nextAt - Date.now()) / 1000));
   $('#rp').style.strokeDashoffset = (97.4 * left / (POLL / 1000)).toFixed(1);
-  $('#rt').textContent = left + ' ث';
+  $('#rt').textContent = left + L(' ث', ' s');
 }
 
 /* ---------- data ---------- */
@@ -777,6 +814,8 @@ async function poll() {
     if (!j || !j.ok || !Array.isArray(j.yt)) throw new Error((j && j.err) || 'bad data');
     lastOk = Date.now(); failing = false;
     try { localStorage.setItem('soc1', JSON.stringify(j)); } catch (e) {}
+    const wl = j.lang === 'en' ? 'en' : 'ar';
+    if (wl !== LANG) { setLang(wl); }
     apply(j);
   } catch (e) {
     failing = true;
@@ -820,7 +859,17 @@ function toggleFs() {
 $('#fs').addEventListener('click', toggleFs);
 addEventListener('dblclick', toggleFs);
 addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') toggleFs(); });
-document.addEventListener('fullscreenchange', () => { $('#fs').textContent = document.fullscreenElement ? 'خروج من ملء الشاشة' : 'ملء الشاشة'; });
+document.addEventListener('fullscreenchange', () => { $('#fs').textContent = document.fullscreenElement ? L('خروج من ملء الشاشة', 'Exit fullscreen') : L('ملء الشاشة', 'Fullscreen'); });
+// لما عبدالله يغيّر اللغة: الشاشة تحفظها وتعيد التحميل مرة واحدة (مع حماية من التكرار)
+function setLang(l) {
+  try { localStorage.setItem('lang', l); if (localStorage.getItem('lang') !== l) return; } catch (e) { return; }
+  try {
+    const t = +(sessionStorage.getItem('lrt') || 0), n = Date.now() - t < 60000 ? +(sessionStorage.getItem('lr') || 0) : 0;
+    if (n >= 2) return;
+    sessionStorage.setItem('lr', n + 1); sessionStorage.setItem('lrt', Date.now());
+  } catch (e) {}
+  location.reload();
+}
 async function keepAwake() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') await navigator.wakeLock.request('screen'); } catch (e) {} }
 keepAwake(); document.addEventListener('visibilitychange', keepAwake);
 setTimeout(() => { if (navigator.onLine) location.reload(); }, 6 * 3600 * 1000);
