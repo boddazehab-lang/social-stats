@@ -58,7 +58,14 @@ h1{font:700 2.05rem/1.1 var(--fd)}
 .live.bad{background:rgba(255,176,32,.12);color:var(--warn)}
 @keyframes ping{from{transform:scale(1);opacity:.75}to{transform:scale(3.4);opacity:0}}
 #upd{color:var(--mu);font-size:1.12rem}
-.clock{justify-self:end;text-align:end}
+.hr{justify-self:end;display:flex;align-items:center;gap:1.6rem}
+.clock{text-align:end}
+.lng{display:flex;padding:.25rem;border-radius:99rem;background:rgba(255,255,255,.05);border:1px solid var(--ln)}
+.lng button{font:600 1.1rem/1 var(--fd);color:var(--mu);background:none;border:0;border-radius:99rem;padding:.5rem 1rem;cursor:pointer;transition:background .3s,color .3s}
+.lng button[lang=ar]{font-family:var(--f)}
+.lng button.on{background:rgba(255,255,255,.14);color:var(--ink)}
+.lng button:not(.on):hover{color:var(--ink)}
+.lng button:focus-visible{outline:2px solid var(--ok);outline-offset:1px}
 .time{direction:ltr;display:flex;align-items:baseline;gap:.15rem;font:700 2.6rem/1 var(--fd)}
 .time .s{display:inline-block;width:1.3em;color:var(--mu);font-weight:500}
 .time .s.t{animation:sec .5s var(--ease)}
@@ -237,12 +244,10 @@ h1{font:700 2.05rem/1.1 var(--fd)}
 .ring circle{fill:none;stroke-width:3;stroke:rgba(255,255,255,.12)}
 .ring .rp{stroke:var(--ok);stroke-dasharray:97.4;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
 
-.ctl{position:fixed;left:19rem;top:2rem;z-index:5;display:flex;gap:.6rem;opacity:0;transition:opacity .4s}
-body:not(.idle) .ctl{opacity:1}
-.ctl button{font:600 1.1rem var(--f);color:var(--ink);background:rgba(20,22,27,.92);border:1px solid var(--ln);border-radius:.7rem;padding:.6rem 1.1rem;cursor:pointer}
-.ctl button:hover{border-color:rgba(255,255,255,.3)}
-.ctl button:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
-#lang{font-family:var(--fd)}
+#fs{font:600 1.1rem var(--f);color:var(--ink);background:rgba(20,22,27,.92);border:1px solid var(--ln);border-radius:.7rem;padding:.6rem 1.1rem;cursor:pointer;white-space:nowrap;opacity:0;transition:opacity .4s}
+body:not(.idle) #fs,#fs:focus-visible{opacity:1}
+#fs:hover{border-color:rgba(255,255,255,.3)}
+#fs:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
 
 .intro #top{animation:down 1s var(--ease) both}
 .intro .total,.intro .spot,.intro .band-h,.intro #ticker{animation:rise 1.1s var(--ease) both}
@@ -260,7 +265,6 @@ body:not(.idle) .ctl{opacity:1}
 [dir=ltr] .pc-chip{left:auto;right:1.4rem}
 [dir=ltr] .g-b i{background:linear-gradient(90deg,#ffb020,#ffd76e)}
 [dir=ltr] .tk-track{animation-name:tkl}
-[dir=ltr] .ctl{left:auto;right:19rem}
 [dir=ltr] h1,[dir=ltr] .band-h h2{letter-spacing:-.01em}
 @keyframes tkl{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
@@ -308,9 +312,15 @@ body:not(.idle) .ctl{opacity:1}
       <span class="live" id="live"><i></i><b id="liveT">مباشر</b></span>
       <span id="upd" data-en="Connecting to the platforms…">جارٍ الاتصال بالمنصات…</span>
     </div>
-    <div class="clock">
-      <div class="time"><span id="hm">--:--</span><span class="s" id="sec">:--</span><span class="ap" id="ap"></span></div>
-      <div class="date" id="date"></div>
+    <div class="hr">
+      <button id="fs" type="button" data-en="Fullscreen">ملء الشاشة</button>
+      <div class="lng" role="group" aria-label="اللغة / Language">
+        <button type="button" data-l="ar" lang="ar">عربي</button><button type="button" data-l="en" lang="en">EN</button>
+      </div>
+      <div class="clock">
+        <div class="time"><span id="hm">--:--</span><span class="s" id="sec">:--</span><span class="ap" id="ap"></span></div>
+        <div class="date" id="date"></div>
+      </div>
     </div>
   </header>
 
@@ -351,13 +361,13 @@ body:not(.idle) .ctl{opacity:1}
     <div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="rp" id="rp" cx="18" cy="18" r="15.5"/></svg><span id="rt"></span></div>
   </footer>
 </main>
-<div class="ctl"><button id="fs" type="button" data-en="Fullscreen">ملء الشاشة</button></div>
 
 <script>
 {
 const API = 'https://script.google.com/macros/s/AKfycbxYuDdj3kSzgcB1Xf-mEz8zlB8aAvJ_Sn9CcswiI9XF9-EY-IB6tZ36fcTQ13mjyiJg/exec?s=1';
 const POLL = 30000, SLIDE = 9000, STILL = /[?&]still/.test(location.search);
-// اللغة: عبدالله بس اللي يغيّرها من لينكه السري في الـ Apps Script؛ الشاشة بتاخدها من البيانات (j.lang)
+// اللغة: زرار «عربي | EN» على الشاشة بيغيّرها للشاشة دي بس (محفوظة على الجهاز).
+// لينكات عبدالله السرية في الـ Apps Script (j.lang) بتغيّرها على كل الشاشات لما قيمتها تتغير.
 const LANG = (() => { try { return localStorage.getItem('lang') === 'en' ? 'en' : 'ar'; } catch (e) { return 'ar'; } })();
 const EN = LANG === 'en';
 const L = (ar, en) => EN ? en : ar;
@@ -472,7 +482,8 @@ function odo(el, n, pre) {
 }
 
 /* ---------- state ---------- */
-let D = null, prev = {}, events = [], lastOk = 0, failing = false, nextAt = Date.now() + POLL;
+// lastOk يبدأ من وقت الفتح: رد بطيء واحد بعد إعادة التحميل ما يقلبش الشاشة «غير متصل» (المهلة 90 ث)
+let D = null, prev = {}, events = [], lastOk = Date.now(), failing = false, nextAt = Date.now() + POLL;
 let ytKey = '', othKey = '', slideKey = '', slides = [], cur = -1, slideTimer = 0, tkPending = '', tkNow = '';
 
 function others(j) {
@@ -814,8 +825,7 @@ async function poll() {
     if (!j || !j.ok || !Array.isArray(j.yt)) throw new Error((j && j.err) || 'bad data');
     lastOk = Date.now(); failing = false;
     try { localStorage.setItem('soc1', JSON.stringify(j)); } catch (e) {}
-    const wl = j.lang === 'en' ? 'en' : 'ar';
-    if (wl !== LANG) { setLang(wl); }
+    srvLang(j.lang === 'en' ? 'en' : 'ar');
     apply(j);
   } catch (e) {
     failing = true;
@@ -860,7 +870,29 @@ $('#fs').addEventListener('click', toggleFs);
 addEventListener('dblclick', toggleFs);
 addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') toggleFs(); });
 document.addEventListener('fullscreenchange', () => { $('#fs').textContent = document.fullscreenElement ? L('خروج من ملء الشاشة', 'Exit fullscreen') : L('ملء الشاشة', 'Fullscreen'); });
-// لما عبدالله يغيّر اللغة: الشاشة تحفظها وتعيد التحميل مرة واحدة (مع حماية من التكرار)
+// زرار اللغة على الشاشة + حرف L من الكيبورد
+$$('.lng button').forEach(b => {
+  b.classList.toggle('on', b.dataset.l === LANG);
+  b.setAttribute('aria-pressed', b.dataset.l === LANG);
+  b.addEventListener('click', () => pickLang(b.dataset.l));
+});
+addEventListener('keydown', e => { if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey && !e.altKey) pickLang(EN ? 'ar' : 'en'); });
+function pickLang(l) {
+  if (l === LANG) return;
+  try { localStorage.setItem('langMan', '1'); sessionStorage.removeItem('lr'); } catch (e) {}
+  setLang(l);
+}
+// لينك عبدالله: الشاشة بتتبع قيمة السيرفر لما تتغير بس، فاختيار الزرار يفضل لحد ما عبدالله يغيّر من لينكه
+function srvLang(wl) {
+  let seen = null, man = false;
+  try { seen = localStorage.getItem('langSrv'); man = localStorage.getItem('langMan') === '1'; } catch (e) { return; }
+  if (wl === seen) return;
+  try { localStorage.setItem('langSrv', wl); } catch (e) { return; }
+  if (seen === null && man) return;
+  if (seen !== null) { try { localStorage.removeItem('langMan'); } catch (e) {} }
+  if (wl !== LANG) setLang(wl);
+}
+// تغيير اللغة: الشاشة تحفظها وتعيد التحميل مرة واحدة (مع حماية من التكرار)
 function setLang(l) {
   try { localStorage.setItem('lang', l); if (localStorage.getItem('lang') !== l) return; } catch (e) { return; }
   try {
