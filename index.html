@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إحصائيات القنوات</title>
+<meta name="description" content="شاشة حية لإحصائيات قنوات يوتيوب وصفحات فيسبوك وإنستجرام وتيك توك.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+:root{
+  --bg:#0b0c0f;--s2:#1a1d23;--ln:rgba(255,255,255,.085);--ink:#f4f2ee;--mu:#a2a8b1;
+  --yt:#ff2d4a;--fb:#3d8bff;--ig:#e4407a;--tt:#25f4ee;--tt2:#fe2c55;--ok:#41dc8a;--warn:#ffb020;
+  --igg:linear-gradient(135deg,#feda75,#fa7e1e 30%,#d62976 62%,#962fbf 85%,#4f5bd5);
+  --f:'IBM Plex Sans Arabic',system-ui,sans-serif;--fd:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1)
+}
+html{font-size:min(calc(100vw / 120),calc(100vh / 67.5));background:var(--bg)}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{height:100vh;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:500 1.15rem/1.45 var(--f);-webkit-font-smoothing:antialiased}
+body.idle{cursor:none}
+img{display:block}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+  background-size:4rem 4rem;
+  -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 45%,#000 35%,transparent 85%);mask-image:radial-gradient(ellipse 80% 70% at 50% 45%,#000 35%,transparent 85%)}
+.fx::after{content:'';position:absolute;top:0;bottom:0;left:0;width:22%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);animation:scan 16s linear infinite}
+@keyframes scan{from{transform:translateX(-110%)}to{transform:translateX(560%)}}
+.grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+#stage{position:relative;z-index:1;height:100%;display:grid;
+  grid-template-rows:auto minmax(0,16.5fr) minmax(0,23.5fr) minmax(0,13fr) auto;
+  gap:1rem;padding:1.3rem 2rem .9rem}
+.card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.018));border:1px solid var(--ln);border-radius:1.2rem;overflow:hidden}
+
+/* ---------- header ---------- */
+#top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:4.2rem}
+.brand{display:flex;align-items:center;gap:1.1rem}
+.mark{width:3.1rem;height:3.1rem;display:grid;grid-template-columns:1fr 1fr;gap:.3rem;animation:turn 30s linear infinite}
+.mark i{border-radius:.5rem}
+.m-yt{background:var(--yt)}.m-fb{background:var(--fb)}.m-ig{background:var(--igg)}.m-tt{background:var(--tt);box-shadow:inset -.3rem -.3rem 0 var(--tt2)}
+@keyframes turn{to{transform:rotate(360deg)}}
+h1{font:700 2.05rem/1.1 var(--fd)}
+.sub{color:var(--mu);font-size:1.12rem;margin-top:.2rem}
+.sub b{color:var(--ink);font-weight:600}
+.status{display:flex;align-items:center;gap:1.1rem;justify-self:center}
+.live{display:inline-flex;align-items:center;gap:.65rem;padding:.45rem 1.1rem;border-radius:99rem;background:rgba(65,220,138,.12);color:var(--ok);font:600 1.2rem var(--fd)}
+.live i{position:relative;width:.7rem;height:.7rem;border-radius:50%;background:currentColor}
+.live i::after{content:'';position:absolute;inset:0;border-radius:50%;background:currentColor;animation:ping 1.8s ease-out infinite}
+.live.bad{background:rgba(255,176,32,.12);color:var(--warn)}
+@keyframes ping{from{transform:scale(1);opacity:.75}to{transform:scale(3.4);opacity:0}}
+#upd{color:var(--mu);font-size:1.12rem}
+.clock{justify-self:end;text-align:left}
+.time{direction:ltr;display:flex;align-items:baseline;gap:.15rem;font:700 2.6rem/1 var(--fd)}
+.time .s{display:inline-block;width:1.3em;color:var(--mu);font-weight:500}
+.time .s.t{animation:sec .5s var(--ease)}
+.time .ap{font:600 1.3rem var(--fd);color:var(--mu);margin-left:.6rem}
+@keyframes sec{from{opacity:0;transform:translateY(-.3em)}to{opacity:1;transform:none}}
+.date{color:var(--mu);font-size:1.12rem;margin-top:.35rem}
+
+/* ---------- odometer ---------- */
+.odo{display:inline-flex;direction:ltr;unicode-bidi:isolate;font-family:var(--fd);font-weight:600;line-height:1.1;white-space:nowrap}
+.odo .dg{display:inline-block;height:1.1em;overflow:hidden}
+.odo .st{display:block;transition:transform 1.6s var(--ease)}
+.odo .st i{display:block;height:1.1em;font-style:normal;text-align:center}
+.odo .sp{display:inline-block}
+.xl{font-size:4.9rem;font-weight:800;letter-spacing:-.01em}
+.lg{font-size:3rem;font-weight:700}
+.md{font-size:2.1rem;font-weight:600}
+.sm{font-size:1.4rem;font-weight:600}
+
+/* ---------- hero ---------- */
+#hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1rem}
+.total{display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:2rem;padding:1.2rem 2rem}
+.tmain{display:flex;flex-direction:column;justify-content:center;gap:.45rem}
+.lbl{color:var(--mu);font-size:1.12rem;font-weight:500}
+.tnum{display:flex;align-items:baseline;gap:1rem}
+.mix{display:flex;gap:.25rem;height:.8rem;border-radius:99rem;overflow:hidden;background:rgba(255,255,255,.06)}
+.mix i{display:block;height:100%;width:0;transition:width 1.8s var(--ease)}
+.k-yt{background:var(--yt)}.k-fb{background:var(--fb)}.k-ig{background:var(--igg)}.k-tt{background:linear-gradient(90deg,var(--tt),var(--tt2))}
+.legend{display:flex;flex-wrap:nowrap;gap:1.5rem;overflow:hidden;white-space:nowrap}
+.legend span{display:inline-flex;align-items:center;gap:.5rem;font-size:1.12rem;color:var(--mu)}
+.legend svg{width:1.5rem;height:1.5rem;flex:none}
+.legend b{color:var(--ink);font:600 1.2rem var(--fd)}
+.note{color:var(--mu);font-size:1.1rem;opacity:.85}
+.kpis{display:flex;flex-direction:column;justify-content:center;gap:.75rem;border-inline-start:1px solid var(--ln);padding-inline-start:2rem}
+.kpis .odo{margin-top:.15rem}
+
+/* ---------- spotlight ---------- */
+.spot{background:#07080a;container-type:size}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+.slide.on{opacity:1}
+.slide .bgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.05)}
+.slide.on .bgi{animation:kb 11s ease-out forwards}
+@keyframes kb{from{transform:scale(1.04)}to{transform:scale(1.16) translate(-1.5%,-1%)}}
+.slide .pst{display:none}
+.slide.vert .bgi{filter:blur(1.4rem) brightness(.8) saturate(1.3);transform:scale(1.3);animation:none}
+.slide.vert .pst{display:block;position:absolute;z-index:1;top:1.2rem;bottom:1.2rem;left:2.2rem;height:calc(100% - 2.4rem);height:calc(100cqh - 2.4rem);aspect-ratio:9/16;object-fit:cover;border-radius:.9rem;box-shadow:0 1.2rem 3rem rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.12)}
+.slide.vert.on .pst{animation:pz 11s ease-out forwards}
+@keyframes pz{from{transform:scale(.96)}to{transform:scale(1.02)}}
+.slide.vert .sl-info{left:12rem;left:calc(2.2rem + (100cqh - 2.4rem) * 9 / 16 + 2rem)}
+.slide::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,8,10,.97) 6%,rgba(7,8,10,.6) 42%,rgba(7,8,10,.08) 78%),linear-gradient(270deg,rgba(7,8,10,.55),transparent 65%)}
+.sl-info{position:absolute;right:2rem;left:2rem;bottom:2.3rem;z-index:2;display:grid;gap:.6rem;justify-items:start}
+.sl-ch{display:flex;align-items:center;gap:.8rem;font:600 1.3rem var(--fd)}
+.sl-ch img{width:2.7rem;height:2.7rem;border-radius:50%;object-fit:cover;box-shadow:0 0 0 .18rem var(--yt)}
+.sl-ch svg{width:1.9rem;height:1.9rem;flex:none}
+.sl-views{font:800 2.7rem/1 var(--fd);color:#fff;display:flex;align-items:baseline;gap:.6rem;flex-wrap:nowrap;white-space:nowrap}
+.sl-views b{direction:ltr}
+.sl-views .sl-meta{margin-inline-start:1rem}
+.sl-views span{font:500 1.25rem var(--f);color:#d9dbdf}
+.sl-ti{font:700 1.75rem/1.35 var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sl-meta{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;color:#d9dbdf;font-size:1.2rem}
+.sl-meta b{font:600 1.25rem var(--fd);color:#fff}
+.slide.on .sl-info>*{animation:rise 1s var(--ease) both}
+.slide.on .sl-info>:nth-child(2){animation-delay:.12s}
+.slide.on .sl-info>:nth-child(3){animation-delay:.24s}
+.spot-tag::before{content:'';width:.6rem;height:.6rem;border-radius:50%;background:#ffb020;box-shadow:0 0 .8rem #ffb020}
+.spot-tag{position:absolute;top:1.2rem;right:1.4rem;z-index:3;display:flex;gap:.7rem;align-items:center;padding:.4rem 1rem;border-radius:99rem;background:rgba(0,0,0,.6);font:600 1.12rem var(--fd)}
+.spot-tag svg{width:1.5rem;height:1.5rem}
+.spot-tag b{color:var(--mu);font-weight:500}
+.spot-bar{position:absolute;right:2rem;left:2rem;bottom:1.1rem;z-index:3;display:flex;gap:.45rem}
+.spot-bar i{flex:1;height:.24rem;border-radius:9rem;background:rgba(255,255,255,.2);overflow:hidden}
+.spot-bar i b{display:block;height:100%;width:0;background:#fff}
+.spot-bar i.done b{width:100%}
+.spot-bar i.on b{animation:fill var(--dur,9s) linear forwards}
+@keyframes fill{to{width:100%}}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mu)}
+
+/* ---------- bands ---------- */
+.band{display:grid;grid-template-rows:auto minmax(0,1fr);gap:.7rem}
+.band.oth{grid-template-rows:minmax(0,1fr);position:relative}
+.band-h{display:flex;align-items:center;gap:.9rem;height:2rem}
+.band-h svg{width:2.1rem;height:2.1rem;flex:none}
+.band-h h2{font:700 1.55rem var(--fd);white-space:nowrap}
+.band-h p{color:var(--mu);font-size:1.15rem;white-space:nowrap}
+.band-h p b{color:var(--ink);font:600 1.2rem var(--fd)}
+.band-h .ln{flex:1;height:1px;background:linear-gradient(to left,var(--ln),transparent)}
+.cards{display:grid;gap:1rem;min-height:0}
+#ytCards{grid-template-columns:repeat(var(--n,5),minmax(0,1fr))}
+#othCards{grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+.rise{animation:rise 1.1s var(--ease) both;animation-delay:calc(var(--i,0) * 90ms + .25s)}
+@keyframes rise{from{opacity:0;transform:translateY(1.6rem)}to{opacity:1;transform:none}}
+
+/* youtube channel card */
+.ch{display:flex;flex-direction:column;gap:.5rem;padding:1rem 1.2rem}
+.ch-h{display:flex;align-items:center;gap:.85rem}
+.av{width:3rem;height:3rem;border-radius:50%;object-fit:cover;background:var(--s2);flex:none;box-shadow:0 0 0 .16rem rgba(255,45,74,.6)}
+.nm h3{font:700 1.3rem/1.25 var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm p{color:var(--mu);font-size:1.1rem;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-main{position:relative;display:flex;align-items:baseline;gap:.6rem}
+.ch-main .u{color:var(--mu);font-size:1.15rem}
+.ch-stats{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:.8rem;padding-top:.65rem;border-top:1px solid var(--ln)}
+.ch-stats>div{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
+.ch-stats p{color:var(--mu);font-size:1.1rem}
+.trend{position:relative;flex:1 1 2.2rem;min-height:2.2rem;max-height:7rem;display:flex;flex-direction:column;justify-content:flex-end}
+.ch-delta{position:absolute;top:-.1rem;left:0;max-width:85%;font-size:1.1rem;line-height:1.3;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 0 .2rem .3rem;background:linear-gradient(90deg,rgba(17,19,23,.85) 70%,transparent)}
+.ch-delta b{color:var(--ok);font:600 1.15rem var(--fd)}
+.spark{display:block;width:100%;height:100%;min-height:2.2rem;overflow:visible}
+.sp-a{fill:url(#spg);opacity:.9}
+.sp-l{fill:none;stroke:var(--yt);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 2.2s var(--ease) .4s forwards}
+.sp-f{stroke:rgba(255,255,255,.18);stroke-width:1.5;stroke-dasharray:4 5}
+.sp-d{fill:var(--yt)}
+.sp-p{fill:var(--yt);transform-box:fill-box;transform-origin:center;animation:pp 2s ease-out infinite}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pp{from{transform:scale(1);opacity:.7}to{transform:scale(4);opacity:0}}
+.ch-last{display:flex;gap:.8rem;align-items:center}
+.goal{display:grid;gap:.3rem;padding-top:.5rem;border-top:1px solid var(--ln)}
+.g-t{font-size:1.1rem;line-height:1.3;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-t b{color:#ffc24d;font-weight:600}
+.g-row{display:grid;grid-template-columns:auto minmax(2.5rem,1fr) auto;align-items:center;gap:.55rem;font-size:1.1rem;line-height:1.3}
+.g-l{color:var(--mu);white-space:nowrap}
+.g-b{height:.45rem;border-radius:9rem;background:rgba(255,255,255,.09);overflow:hidden}
+.g-b i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(270deg,#ffb020,#ffd76e);transition:width 1.8s var(--ease)}
+.g-v{font:600 1.1rem var(--fd);white-space:nowrap;color:#ffd76e}
+.g-v.ok{color:var(--ok)}
+.g-row.ok .g-b i{background:var(--ok)}
+.th{width:5.6rem;aspect-ratio:16/9;border-radius:.5rem;object-fit:cover;flex:none;background:var(--s2)}
+.ti{font-size:1.1rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch-last .mu{color:var(--mu);font-size:1.1rem;margin-top:.15rem;white-space:nowrap}
+.ch-last .mu b{color:var(--ink);font-family:var(--fd);font-weight:600}
+.hot::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;
+  background:conic-gradient(from var(--a),transparent 0 62%,rgba(255,45,74,.9) 82%,#fff 88%,transparent 96%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:sweep 3.2s linear infinite}
+@keyframes sweep{to{--a:360deg}}
+.flash{animation:flash 1.8s ease-out}
+@keyframes flash{20%{box-shadow:0 0 3rem .2rem rgba(65,220,138,.35),inset 0 0 0 1px rgba(65,220,138,.6)}}
+.fly{position:absolute;top:-.4rem;left:0;font:700 1.6rem var(--fd);color:var(--ok);pointer-events:none;animation:fly 2.6s var(--ease) forwards;direction:ltr}
+@keyframes fly{0%{opacity:0;transform:translateY(.8rem) scale(.8)}15%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-2.6rem)}}
+
+/* other platforms card */
+.pc{display:grid;grid-template-columns:4rem minmax(0,1fr);column-gap:1.1rem;padding:.85rem 1.4rem;align-items:start}
+.pc-ic{width:4rem;height:4rem;margin-top:.15rem}
+.pc-ic svg{width:100%;height:100%}
+.pc-stack{display:grid;height:100%}
+.acct{grid-area:1/1;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;align-content:space-between;column-gap:1rem;row-gap:.3rem;opacity:0;transform:translateY(.8rem);transition:opacity .8s var(--ease),transform .8s var(--ease);pointer-events:none}
+.acct.on{opacity:1;transform:none}
+.acct .pc-nm{grid-column:1;padding-inline-end:9rem}
+.acct .goal{grid-column:1/-1;padding-top:.4rem;align-self:end}
+.pc-chip{position:absolute;top:.9rem;left:1.4rem;z-index:2;display:inline-flex;align-items:center;gap:.45rem;font-size:1.1rem;color:var(--ok);white-space:nowrap}
+.pc-chip i{width:.62rem;height:.62rem;border-radius:50%;background:currentColor}
+.pc-chip em{font-style:normal;color:var(--mu)}
+.pc.man .pc-chip{color:var(--mu)}.pc.man .pc-chip i{background:none;border:1.5px solid currentColor}
+.pc-nm h3{font:700 1.25rem/1.2 var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-nm p{color:var(--mu);font-size:1.1rem;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-num{grid-column:1;display:flex;align-items:baseline;gap:.6rem;white-space:nowrap}
+.pc-num .odo{font-size:2.4rem;font-weight:700}
+.pc-num .ap{font:600 2rem var(--fd);color:var(--mu)}
+.pc-num>span{color:var(--mu);font-size:1.15rem}
+.pc-sec{grid-column:2;grid-row:2;text-align:left;align-self:end;display:flex;flex-direction:column;align-items:flex-end}
+.pc-sec .odo{font-size:1.8rem;font-weight:700}
+.pc-sec>span{color:var(--mu);font-size:1.1rem}
+.pc[data-p=fb]{background:linear-gradient(180deg,rgba(61,139,255,.09),rgba(255,255,255,.015))}
+.pc[data-p=ig]{background:linear-gradient(180deg,rgba(228,64,122,.09),rgba(255,255,255,.015))}
+.pc[data-p=tt]{background:linear-gradient(180deg,rgba(37,244,238,.07),rgba(255,255,255,.015))}
+
+/* ---------- ticker ---------- */
+#ticker{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1rem;height:3.3rem;border-radius:.9rem;background:rgba(255,255,255,.04);border:1px solid var(--ln);padding:0 .45rem 0 1rem}
+.tk-lbl{background:var(--yt);color:#fff;font:700 1.15rem var(--fd);padding:.35rem 1.05rem;border-radius:.6rem}
+.tk-win{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.tk-track{display:flex;width:max-content;animation:tk var(--d,80s) linear infinite}
+.tk-track span{white-space:nowrap;font-size:1.2rem;display:inline-flex;align-items:center;gap:.4rem}
+.tk-track span::after{content:'';width:.45rem;height:.45rem;margin-inline:1.8rem;transform:rotate(45deg);background:var(--yt);opacity:.8}
+.tk-track b{font-family:var(--fd);font-weight:600}
+@keyframes tk{from{transform:translateX(0)}to{transform:translateX(50%)}}
+.ring{display:flex;align-items:center;gap:.55rem;color:var(--mu);font:500 1.1rem var(--fd)}
+.ring svg{width:2.1rem;height:2.1rem;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:3;stroke:rgba(255,255,255,.12)}
+.ring .rp{stroke:var(--ok);stroke-dasharray:97.4;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+
+#fs{position:fixed;left:19rem;top:2rem;z-index:5;font:600 1.1rem var(--f);color:var(--ink);background:rgba(20,22,27,.92);border:1px solid var(--ln);border-radius:.7rem;padding:.6rem 1.1rem;cursor:pointer;opacity:0;transition:opacity .4s}
+body:not(.idle) #fs{opacity:1}
+#fs:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+
+.intro #top{animation:down 1s var(--ease) both}
+.intro .total,.intro .spot,.intro .band-h,.intro #ticker{animation:rise 1.1s var(--ease) both}
+.intro .spot{animation-delay:.12s}.intro #ticker{animation-delay:.6s}
+@keyframes down{from{opacity:0;transform:translateY(-1.2rem)}to{opacity:1;transform:none}}
+
+@media (max-aspect-ratio:1/1){
+  html{font-size:calc(100vw / 34)}
+  body{height:auto;overflow:auto}
+  #stage{height:auto;display:flex;flex-direction:column;padding:1rem}
+  #top{grid-template-columns:1fr;height:auto;gap:1rem}.status,.clock{justify-self:start}.clock{text-align:right}
+  #hero,.total{grid-template-columns:1fr}.kpis{border:0;padding:0;flex-direction:row;flex-wrap:wrap}
+  .spot{min-height:22rem}
+  #ytCards,#othCards{grid-template-columns:1fr 1fr}
+  .ch{min-height:22rem}.pc{min-height:9rem}
+  .band-h{flex-wrap:wrap;height:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.2s!important}
+}
+</style>
+</head>
+<body class="intro">
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="fx" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2d4a" stop-opacity=".35"/><stop offset="1" stop-color="#ff2d4a" stop-opacity="0"/></linearGradient>
+    <linearGradient id="igl" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".3" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset=".85" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient>
+    <symbol id="i-yt" viewBox="0 0 24 24"><rect x="1.5" y="4.5" width="21" height="15" rx="4.6" fill="#ff2d4a"/><path d="M10 8.9v6.2l5.3-3.1z" fill="#fff"/></symbol>
+    <symbol id="i-fb" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#1877f2"/><path d="M13.4 22.4v-7.6h2.5l.4-3h-2.9V10c0-.9.3-1.5 1.5-1.5h1.6V5.8c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.2H7.9v3h2.5v7.6z" fill="#fff"/></symbol>
+    <symbol id="i-ig" viewBox="0 0 24 24"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="url(#igl)"/><rect x="5.6" y="5.6" width="12.8" height="12.8" rx="3.8" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="16.1" cy="7.9" r="1" fill="#fff"/></symbol>
+    <symbol id="i-tt" viewBox="0 0 24 24"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#000"/><g transform="translate(-.55 -.4)"><path d="M13.2 5.5h2.3c.2 1.7 1.4 2.9 3.1 3.1v2.3c-1.2 0-2.2-.4-3.1-1v5.3c0 2.6-2.1 4.5-4.5 4.5s-4.4-1.9-4.4-4.4c0-2.7 2.3-4.6 5-4.2v2.4c-1.2-.4-2.7.4-2.7 1.9 0 1.2.9 2.1 2.1 2.1 1.3 0 2.2-.9 2.2-2.6z" fill="#25f4ee"/></g><g transform="translate(.55 .4)"><path d="M13.2 5.5h2.3c.2 1.7 1.4 2.9 3.1 3.1v2.3c-1.2 0-2.2-.4-3.1-1v5.3c0 2.6-2.1 4.5-4.5 4.5s-4.4-1.9-4.4-4.4c0-2.7 2.3-4.6 5-4.2v2.4c-1.2-.4-2.7.4-2.7 1.9 0 1.2.9 2.1 2.1 2.1 1.3 0 2.2-.9 2.2-2.6z" fill="#fe2c55"/></g><path d="M13.2 5.5h2.3c.2 1.7 1.4 2.9 3.1 3.1v2.3c-1.2 0-2.2-.4-3.1-1v5.3c0 2.6-2.1 4.5-4.5 4.5s-4.4-1.9-4.4-4.4c0-2.7 2.3-4.6 5-4.2v2.4c-1.2-.4-2.7.4-2.7 1.9 0 1.2.9 2.1 2.1 2.1 1.3 0 2.2-.9 2.2-2.6z" fill="#fff"/></symbol>
+  </defs>
+</svg>
+
+<main id="stage">
+  <header id="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><i class="m-yt"></i><i class="m-fb"></i><i class="m-ig"></i><i class="m-tt"></i></div>
+      <div>
+        <h1>إحصائيات القنوات</h1>
+        <p class="sub">المالك: <b>عبدالله إيهاب فتحي</b></p>
+      </div>
+    </div>
+    <div class="status">
+      <span class="live" id="live"><i></i><b id="liveT">مباشر</b></span>
+      <span id="upd">جارٍ الاتصال بالمنصات…</span>
+    </div>
+    <div class="clock">
+      <div class="time"><span id="hm">--:--</span><span class="s" id="sec">:--</span><span class="ap" id="ap"></span></div>
+      <div class="date" id="date"></div>
+    </div>
+  </header>
+
+  <section id="hero">
+    <div class="total card">
+      <div class="tmain">
+        <p class="lbl">إجمالي المشتركين والمتابعين على كل المنصات</p>
+        <div class="tnum"><div class="odo xl" id="tot"></div></div>
+        <div class="mix" id="mix"><i class="k-yt"></i><i class="k-fb"></i><i class="k-ig"></i><i class="k-tt"></i></div>
+        <div class="legend" id="legend"></div>
+        <p class="note" id="tnote"></p>
+      </div>
+      <div class="kpis">
+        <div><p class="lbl">مشاهدات يوتيوب</p><div class="odo md" id="kViews"></div></div>
+        <div><p class="lbl">الفيديوهات والمنشورات</p><div class="odo md" id="kPosts"></div></div>
+        <div><p class="lbl">القنوات والصفحات</p><div class="odo md" id="kCh"></div></div>
+      </div>
+    </div>
+    <div class="spot card" id="spot">
+      <div id="slides"><div class="empty">جارٍ تحميل أحدث الفيديوهات…</div></div>
+      <div class="spot-tag"><span>الأعلى مشاهدة · ريلز وشورتس</span><b id="slideN"></b></div>
+      <div class="spot-bar" id="sbar"></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="band-h"><svg><use href="#i-yt"/></svg><h2>يوتيوب</h2><p id="ytSum"></p><span class="ln"></span></div>
+    <div class="cards" id="ytCards"></div>
+  </section>
+
+  <section class="band oth">
+    <div class="cards" id="othCards"></div>
+  </section>
+
+  <footer id="ticker">
+    <div class="tk-lbl">الآن</div>
+    <div class="tk-win"><div class="tk-track" id="tk"></div></div>
+    <div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="rp" id="rp" cx="18" cy="18" r="15.5"/></svg><span id="rt"></span></div>
+  </footer>
+</main>
+<button id="fs" type="button">ملء الشاشة</button>
+
+<script>
+{
+const API = 'https://script.google.com/macros/s/AKfycbxYuDdj3kSzgcB1Xf-mEz8zlB8aAvJ_Sn9CcswiI9XF9-EY-IB6tZ36fcTQ13mjyiJg/exec?s=1';
+const POLL = 30000, SLIDE = 9000, STILL = /[?&]still/.test(location.search);
+
+// أرقام آخر قراءة يدوية للمنصات اللي لسه مش مربوطة بالتحديث التلقائي
+
+const MANUAL = { at: '2026-12-11T18:42:00Z', items: [
+  { p: 'fb', n: 'آية واحدة | قصص وتلاوات', h: 'صفحة فيسبوك', f: 6300, approx: 1 },
+  { p: 'ig', n: 'آية واحدة | تلاوات', h: '@ayah.wahda.tilawa', f: 100, posts: 43 },
+  { p: 'ig', n: "EGY'STAR", h: '@egys.tar', f: 8, posts: 21 },
+  { p: 'tt', n: 'Then & Wise', h: '@thenandwise', f: 114, likes: 1861, vids: 73, views: 14130 },
+  { p: 'tt', n: "EGY'STAR ANIME", h: '@egystar.history', f: 36, likes: 731, vids: 19, views: 7921 }
+]};
+
+// أهداف الربح لكل منصة (شروط البرامج الرسمية؛ تتغير من هنا)
+const GOALS = {
+  yt: { t: 'برنامج شركاء يوتيوب', subs: 1000, s90: 10000000 },
+  fb: { t: 'نجوم فيسبوك · 500 متابع لمدة 30 يومًا', fol: 500, streakEnd: '2026-12-22' },
+  ig: { t: 'هدايا إنستجرام · 500 متابع', fol: 500 },
+  tt: { t: 'البث المباشر والهدايا · 1,000 متابع', fol: 1000 }
+};
+
+// الحسابات اللي تظهر في كروت فيسبوك/إنستجرام/تيك توك (طلب عبدالله 11/12: آية واحدة + Then & Wise بس)
+const SHOW = {
+  fb: [/آية واحدة/, /then\s*&\s*wise/i],
+  ig: [/^@?ayah\.wahda\.tilawa$/i, /^@?thenandwise$/i],
+  tt: [/^@?ayah\.wahda\.tilawa$/i, /^@?thenandwise$/i]
+};
+const shown = o => (SHOW[o.p] || []).some(r => r.test(o.p === 'fb' ? o.n : o.h));
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const NF = new Intl.NumberFormat('en-US');
+const fmt = n => NF.format(Math.round(n));
+const fmtC = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + ' مليون' : n >= 1e4 ? Math.round(n / 1e3) + ' ألف' : fmt(n);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sum = (a, f) => a.reduce((s, x) => s + (+f(x) || 0), 0);
+const TZ = 'Africa/Cairo';
+
+const NOUN = {
+  sub: ['مشترك', 'مشتركان', 'مشتركين', 'مشتركًا'],
+  view: ['مشاهدة', 'مشاهدتان', 'مشاهدات', 'مشاهدة'],
+  fol: ['متابع', 'متابعان', 'متابعين', 'متابعًا'],
+  sec: ['ثانية', 'ثانيتين', 'ثوانٍ', 'ثانية'],
+  min: ['دقيقة', 'دقيقتين', 'دقائق', 'دقيقة'],
+  hr: ['ساعة', 'ساعتين', 'ساعات', 'ساعة'],
+  day: ['يوم', 'يومين', 'أيام', 'يومًا'],
+  mon: ['شهر', 'شهرين', 'أشهر', 'شهرًا'],
+  yr: ['سنة', 'سنتين', 'سنوات', 'سنة']
+};
+function noun(n, k) {
+  const a = NOUN[k]; n = Math.abs(Math.round(n)); const r = n % 100;
+  if (n === 2) return a[1];
+  if (r >= 3 && r <= 10) return a[2];
+  if (r >= 11 && r <= 99) return a[3];
+  return a[0];
+}
+// "ساعة" / "ساعتين" / "3 ساعات" / "11 ساعة"
+function span(n, k) { return n === 1 ? NOUN[k][0] : n === 2 ? NOUN[k][1] : n + ' ' + noun(n, k); }
+function ago(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  if (s < 60) return 'الآن';
+  const m = Math.round(s / 60); if (m < 60) return 'منذ ' + span(m, 'min');
+  const h = Math.round(m / 60); if (h < 24) return 'منذ ' + span(h, 'hr');
+  const d = Math.round(h / 24); if (d < 30) return 'منذ ' + span(d, 'day');
+  const mo = Math.round(d / 30); if (mo < 12) return 'منذ ' + span(mo, 'mon');
+  return 'منذ ' + span(Math.round(mo / 12), 'yr');
+}
+const dayKey = t => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(t);
+function dayAgo(iso) {
+  const t = new Date(iso), n = new Date();
+  const a = Date.parse(dayKey(t)), b = Date.parse(dayKey(n)), d = Math.round((b - a) / 864e5);
+  if (d <= 0) return 'اليوم';
+  if (d === 1) return 'أمس';
+  return 'منذ ' + span(d, 'day');
+}
+const fullDate = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const shortDate = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: TZ, day: 'numeric', month: 'long' });
+const clockFmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
+
+/* ---------- odometer ---------- */
+const STRIP = '<span class="st">' + '0123456789'.split('').map(d => '<i>' + d + '</i>').join('') + '</span>';
+function odo(el, n, pre) {
+  if (!el) return;
+  const str = (pre || '') + (n == null ? '—' : fmt(n));
+  if (el.dataset.v === str) return;
+  const ch = [...str], old = el.dataset.v || '';
+  if (old.length !== str.length || !el.children.length) {
+    el.innerHTML = ch.map(c => /\d/.test(c) ? '<span class="dg">' + STRIP + '</span>' : '<span class="sp">' + esc(c) + '</span>').join('');
+    void el.offsetWidth;
+  }
+  const st = $$('.st', el); let k = 0;
+  const nd = ch.filter(c => /\d/.test(c)).length;
+  ch.forEach(c => {
+    if (!/\d/.test(c)) return;
+    const s = st[k];
+    s.style.transitionDelay = ((nd - 1 - k) * 70) + 'ms';
+    s.style.transform = 'translateY(' + (-c * 10) + '%)';
+    k++;
+  });
+  el.dataset.v = str;
+}
+
+/* ---------- state ---------- */
+let D = null, prev = {}, events = [], lastOk = 0, failing = false, nextAt = Date.now() + POLL;
+let ytKey = '', othKey = '', slideKey = '', slides = [], cur = -1, slideTimer = 0, tkPending = '', tkNow = '';
+
+function others(j) {
+  const m = j && j.meta;
+  let fb = MANUAL.items.filter(x => x.p === 'fb'), ig = MANUAL.items.filter(x => x.p === 'ig');
+  if (m && Array.isArray(m.fb) && m.fb.length) fb = m.fb.map(x => ({ p: 'fb', n: x.n, h: 'صفحة فيسبوك', f: x.f, likes: x.likes, v28: x.v28, live: 1 }));
+  if (m && Array.isArray(m.ig) && m.ig.length) {
+    const live = m.ig.map(x => ({ p: 'ig', n: x.n || x.h, h: '@' + x.h, f: x.f, posts: x.posts, v28: x.v28, live: 1 }));
+    const have = new Set(live.map(x => x.h.toLowerCase()));
+    ig = [...live, ...ig.filter(x => !have.has(x.h.toLowerCase()))];
+  }
+  const big = a => a.slice().sort((x, y) => (y.f || 0) - (x.f || 0));
+  return [...big(fb), ...big(ig), ...big(MANUAL.items.filter(x => x.p === 'tt'))].filter(shown);
+}
+
+function delta(c, t) {
+  const H = c.hist || []; if (!H.length) return null;
+  const now = Math.floor(t / 60000);
+  const base = H.find(p => now - p[0] <= 24 * 60) || H[0];
+  const mins = now - base[0];
+  if (mins < 45) return null;
+  return { views: c.views - base[2], subs: c.subs == null || base[1] < 0 ? 0 : c.subs - base[1], mins };
+}
+const spanTxt = mins => mins >= 23.5 * 60 ? 'خلال آخر 24 ساعة' : 'خلال آخر ' + span(Math.max(1, Math.round(mins / 60)), 'hr');
+
+function bump(el, diff, key, label) {
+  if (!el || !(diff > 0)) return;
+  const card = el.closest('.card');
+  if (card) { card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); }
+  const f = document.createElement('span');
+  f.className = 'fly'; f.textContent = '+' + fmt(diff);
+  (el.parentElement || el).appendChild(f);
+  setTimeout(() => f.remove(), 2700);
+  if (label) events.unshift({ t: Date.now(), html: label });
+  events = events.slice(0, 6);
+}
+
+/* ---------- render ---------- */
+function apply(j) {
+  const t = j.t || Date.now();
+  const yt = (j.yt || []).filter(c => !c.err).sort((a, b) => (b.subs || 0) - (a.subs || 0));
+  const oth = others(j);
+  const fb = oth.filter(o => o.p === 'fb'), ig = oth.filter(o => o.p === 'ig'), tt = oth.filter(o => o.p === 'tt');
+  const P = [
+    { k: 'yt', n: 'يوتيوب', v: sum(yt, c => c.subs) },
+    { k: 'fb', n: 'فيسبوك', v: sum(fb, o => o.f) },
+    { k: 'ig', n: 'إنستجرام', v: sum(ig, o => o.f) },
+    { k: 'tt', n: 'تيك توك', v: sum(tt, o => o.f) }
+  ];
+  const total = sum(P, p => p.v), views = sum(yt, c => c.views);
+  const posts = sum(yt, c => c.vids) + sum(ig, o => o.posts) + sum(tt, o => o.vids);
+
+  if (prev.total != null && total > prev.total) events.unshift({ t: Date.now(), html: 'ارتفع إجمالي المتابعين إلى <b>' + fmt(total) + '</b>' });
+  prev.total = total;
+  odo($('#tot'), total);
+  odo($('#kViews'), views);
+  odo($('#kPosts'), posts);
+  odo($('#kCh'), yt.length + oth.length);
+  const mx = $$('#mix i');
+  P.forEach((p, i) => { mx[i].style.width = total ? (p.v / total * 100).toFixed(2) + '%' : '0'; mx[i].style.display = p.v ? '' : 'none'; });
+  $('#legend').innerHTML = P.filter(p => p.v).map(p =>
+    '<span><svg><use href="#i-' + p.k + '"/></svg>' + p.n + ' <b>' + (p.k === 'fb' && fb.some(o => o.approx) ? '≈ ' : '') + fmt(p.v) + '</b></span>').join('');
+  const PN = { fb: 'فيسبوك', ig: 'إنستجرام', tt: 'تيك توك' };
+  const liveP = ['يوتيوب', ...[...new Set(oth.filter(o => o.live).map(o => PN[o.p]))]];
+  const man = oth.filter(o => !o.live).map(o => o.p === 'tt' ? 'تيك توك' : o.h);
+  $('#tnote').textContent = 'مباشر: ' + liveP.join('، ') + (man.length ? ' · قراءة يدوية (' + shortDate.format(new Date(MANUAL.at)) + '): ' + man.join('، ') : '');
+
+  $('#ytSum').innerHTML = '<b>' + yt.length + '</b> قنوات · <b>' + fmt(P[0].v) + '</b> ' + noun(P[0].v, 'sub') + ' · <b>' + fmt(views) + '</b> ' + noun(views, 'view');
+  if ($('#othSum')) $('#othSum').innerHTML = '<b>' + oth.length + '</b> حسابات · <b>' + fmt(P[1].v + P[2].v + P[3].v) + '</b> ' + noun(P[1].v + P[2].v + P[3].v, 'fol');
+
+  renderYt(yt, t);
+  renderOth(oth);
+  renderSlides(reels(yt, j), t);
+  buildTicker(yt, oth, views, t);
+  D = j;
+}
+
+function renderYt(yt, t) {
+  const box = $('#ytCards'), key = yt.map(c => c.id).join();
+  if (key !== ytKey) {
+    ytKey = key;
+    box.style.setProperty('--n', yt.length);
+    box.innerHTML = yt.map((c, i) =>
+      '<article class="ch card rise" data-id="' + esc(c.id) + '" style="--i:' + i + '">' +
+        '<div class="ch-h"><img class="av" src="' + esc(c.av) + '" alt="" referrerpolicy="no-referrer"><div class="nm"><h3>' + esc(c.n) + '</h3><p dir="ltr">' + esc(c.h) + '</p></div></div>' +
+        '<div class="ch-main"><div class="odo lg" data-k="subs"></div><span class="u" data-k="su"></span></div>' +
+        '<div class="ch-stats"><div><p>المشاهدات</p><div class="odo sm" data-k="views"></div></div><div><p>الفيديوهات</p><div class="odo sm" data-k="vids"></div></div></div>' +
+        '<div class="trend"><svg class="spark" data-k="spark"></svg><p class="ch-delta" data-k="delta"></p></div>' +
+        '<div class="goal" data-k="goal"></div>' +
+      '</article>').join('');
+  }
+  yt.forEach(c => {
+    const el = $('[data-id="' + c.id + '"]', box); if (!el) return;
+    const o = prev['yt:' + c.id];
+    const se = $('[data-k=subs]', el), ve = $('[data-k=views]', el);
+    if (o) {
+      if (c.subs != null && o.subs != null && c.subs > o.subs) bump(se, c.subs - o.subs, 0, 'قناة <b>' + esc(c.n) + '</b>: <b>+' + fmt(c.subs - o.subs) + '</b> ' + noun(c.subs - o.subs, 'sub') + ' جدد الآن');
+      else if (c.views > o.views) bump(ve, c.views - o.views);
+    }
+    prev['yt:' + c.id] = { subs: c.subs, views: c.views };
+    odo(se, c.subs);
+    $('[data-k=su]', el).textContent = c.subs == null ? 'المشتركون مخفيون' : noun(c.subs, 'sub');
+    odo(ve, c.views);
+    odo($('[data-k=vids]', el), c.vids);
+    const d = delta(c, t), de = $('[data-k=delta]', el);
+    de.innerHTML = !d ? 'منحنى النمو يبدأ خلال ساعة'
+      : d.views > 0 || d.subs > 0
+        ? (d.views > 0 ? '<b>+' + fmt(d.views) + '</b> ' + noun(d.views, 'view') : '') + (d.views > 0 && d.subs > 0 ? ' · ' : '') + (d.subs > 0 ? '<b>+' + fmt(d.subs) + '</b> ' + noun(d.subs, 'sub') : '') + ' ' + spanTxt(d.mins)
+        : 'بانتظار تحديث يوتيوب للإجمالي';
+    const sp = $('[data-k=spark]', el);
+    sp._pts = (c.hist || []).map(p => [p[0], p[2]]);
+    const nowM = t / 60000;
+    if (!sp._pts.length || nowM - sp._pts[sp._pts.length - 1][0] > 1) sp._pts.push([nowM, c.views]);
+    drawSpark(sp);
+    setGoal($('[data-k=goal]', el), '<b>هدف الربح</b> · ' + GOALS.yt.t, [
+      ['المشتركون', c.subs || 0, GOALS.yt.subs, fmt(GOALS.yt.subs - (c.subs || 0))],
+      ['Shorts 90 يومًا', c.s90 || 0, GOALS.yt.s90, '≈ ' + fmtC(GOALS.yt.s90 - (c.s90 || 0))]
+    ]);
+  });
+}
+
+// شريط هدف: [عنوان، القيمة، الهدف، نص المتبقي]
+function setGoal(box, title, rows) {
+  if (!box) return;
+  const sig = title + JSON.stringify(rows);
+  if (box._sig === sig) return;
+  const first = !box._sig; box._sig = sig;
+  box.innerHTML = '<p class="g-t">' + title + '</p>' + rows.map(r => {
+    const ok = r[1] >= r[2], pct = Math.max(1.5, Math.min(100, r[1] / r[2] * 100));
+    return '<div class="g-row' + (ok ? ' ok' : '') + '"><span class="g-l">' + r[0] + '</span><span class="g-b"><i style="width:' + (first ? 0 : pct.toFixed(1)) + '%" data-w="' + pct.toFixed(1) + '"></i></span>' +
+      '<span class="g-v' + (ok ? ' ok' : '') + '">' + (ok ? 'مكتمل' : 'متبقٍ ' + r[3]) + '</span></div>';
+  }).join('');
+  if (first) requestAnimationFrame(() => requestAnimationFrame(() => $$('.g-b i', box).forEach(i => { i.style.width = i.dataset.w + '%'; })));
+}
+
+function drawSpark(svg) {
+  const pts = svg._pts || [], w = svg.clientWidth, h = svg.clientHeight;
+  if (!w || !h) return;
+  svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+  const sig = w + 'x' + h + ':' + pts.map(p => p[1]).join(',');
+  if (svg._sig === sig) return;
+  const first = !svg._sig; svg._sig = sig;
+  if (pts.length < 2) { svg.innerHTML = '<line class="sp-f" x1="0" x2="' + w + '" y1="' + (h * .65) + '" y2="' + (h * .65) + '"/>'; return; }
+  const t0 = pts[0][0], t1 = pts[pts.length - 1][0];
+  let mn = Math.min(...pts.map(p => p[1])), mx = Math.max(...pts.map(p => p[1]));
+  if (mx === mn) { mx += 4; mn -= 1; }
+  const X = v => t1 === t0 ? w : (v - t0) / (t1 - t0) * (w - 6) + 3;
+  const Y = v => h - 3 - (v - mn) / (mx - mn) * (h - 9);
+  const xy = pts.map(p => [X(p[0]), Y(p[1])]);
+  const d = xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  let len = 0; for (let i = 1; i < xy.length; i++) len += Math.hypot(xy[i][0] - xy[i - 1][0], xy[i][1] - xy[i - 1][1]);
+  const e = xy[xy.length - 1];
+  svg.innerHTML = '<path class="sp-a" d="' + d + ' L' + e[0].toFixed(1) + ' ' + h + ' L' + xy[0][0].toFixed(1) + ' ' + h + 'Z"/>' +
+    '<path class="sp-l" style="--len:' + Math.ceil(len + 2) + (first ? '' : ';animation:none;stroke-dashoffset:0') + '" d="' + d + '"/>' +
+    '<circle class="sp-p" cx="' + e[0].toFixed(1) + '" cy="' + e[1].toFixed(1) + '" r="2.6"/><circle class="sp-d" cx="' + e[0].toFixed(1) + '" cy="' + e[1].toFixed(1) + '" r="3.2"/>';
+}
+
+// 3 كروت ثابتة: فيسبوك، إنستجرام، تيك توك — كل كارت بيقلّب بين حساباته
+const PLAT = [{ p: 'fb', u: 'صفحات' }, { p: 'ig', u: 'حسابات' }, { p: 'tt', u: 'حسابات' }];
+const OSLIDE = 3500;
+let oRot = {}, oTick = 0, oTimer = 0, acctEls = new Map();
+function acctHtml(o) {
+  const extra = o.p === 'ig' && o.posts != null ? o.posts + ' منشورًا' : o.p === 'tt' && o.likes != null ? fmt(o.likes) + ' إعجابًا' : '';
+  return '<div class="acct" data-live="' + (o.live ? 1 : 0) + '">' +
+    '<div class="pc-nm"><h3>' + esc(o.n) + '</h3><p><bdi>' + esc(o.h) + '</bdi>' + (extra ? ' · ' + extra : '') + '</p></div>' +
+    '<div class="pc-num">' + (o.approx ? '<span class="ap">≈</span>' : '') + '<div class="odo" data-k="f"></div><span data-k="fl"></span></div>' +
+    '<div class="pc-sec"><div class="odo" data-k="v"></div><span data-k="vl"></span></div>' +
+    '<div class="goal" data-k="goal"></div>' +
+  '</div>';
+}
+function rotShow(p) {
+  $$('.pc').forEach(card => {
+    if (p && card.dataset.p !== p) return;
+    const accts = $$('.acct', card), i = (oRot[card.dataset.p] || 0) % accts.length, on = accts[i];
+    accts.forEach((x, j) => x.classList.toggle('on', j === i));
+    const live = on && on.dataset.live === '1';
+    card.classList.toggle('man', !live);
+    $('[data-k=live]', card).textContent = live ? 'مباشر' : 'يدوي';
+    $('[data-k=pos]', card).textContent = accts.length > 1 ? '· ' + (i + 1) + ' من ' + accts.length : '';
+  });
+}
+function rotTick() {
+  const cards = $$('.pc').filter(c => $$('.acct', c).length > 1);
+  if (!cards.length) return;
+  const c = cards[oTick++ % cards.length];
+  oRot[c.dataset.p] = (oRot[c.dataset.p] || 0) + 1;
+  rotShow(c.dataset.p);
+}
+function renderOth(oth) {
+  const box = $('#othCards'), key = oth.map(o => o.p + o.h + o.n + (o.live ? 1 : 0)).join();
+  const groups = PLAT.map(P => Object.assign({}, P, { a: oth.filter(o => o.p === P.p) })).filter(g => g.a.length);
+  if (key !== othKey) {
+    othKey = key;
+    box.style.setProperty('--n', groups.length);
+    box.innerHTML = groups.map((g, gi) =>
+      '<article class="pc card rise" data-p="' + g.p + '" style="--i:' + (gi + 5) + '">' +
+        '<div class="pc-ic"><svg><use href="#i-' + g.p + '"/></svg></div>' +
+        '<span class="pc-chip"><i></i><b data-k="live"></b><em data-k="pos"></em></span>' +
+        '<div class="pc-stack">' + g.a.map(acctHtml).join('') + '</div>' +
+      '</article>').join('');
+    acctEls = new Map();
+    groups.forEach(g => { const els = $$('.acct', box.querySelector('.pc[data-p=' + g.p + ']')); g.a.forEach((o, i) => acctEls.set(o.p + o.h + o.n, els[i])); });
+    oRot = {}; oTick = 0; clearInterval(oTimer);
+    rotShow();
+    if (!STILL) oTimer = setInterval(rotTick, OSLIDE);
+  }
+  oth.forEach(o => {
+    const el = acctEls.get(o.p + o.h + o.n); if (!el) return;
+    const k = 'o:' + o.p + o.h + o.n, fe = $('[data-k=f]', el);
+    if (prev[k] != null && o.f > prev[k]) bump(fe, o.f - prev[k], 0, '<b>' + esc(o.n) + '</b>: <b>+' + fmt(o.f - prev[k]) + '</b> ' + noun(o.f - prev[k], 'fol') + ' جدد الآن');
+    prev[k] = o.f;
+    odo(fe, o.f);
+    $('[data-k=fl]', el).textContent = noun(o.f, 'fol');
+    const vv = o.p === 'tt' ? o.views : o.v28;
+    odo($('[data-k=v]', el), vv == null ? null : vv);
+    $('[data-k=vl]', el).textContent = o.p === 'tt' ? 'المشاهدات' : vv == null ? 'المشاهدات' : 'مشاهدات 28 يومًا';
+    const G = GOALS[o.p];
+    if (o.p === 'fb' && G.streakEnd && /آية واحدة/.test(o.n) && o.f >= G.fol) {
+      const left = Math.max(0, Math.ceil((Date.parse(G.streakEnd + 'T00:00:00+02:00') - Date.now()) / 864e5));
+      setGoal($('[data-k=goal]', el), '<b>هدف الربح</b> · ' + G.t, [['المدة', 30 - Math.min(30, left), 30, span(left, 'day')]]);
+    } else {
+      setGoal($('[data-k=goal]', el), '<b>هدف الربح</b> · ' + G.t, [['المتابعون', o.f, G.fol, fmt(G.fol - o.f)]]);
+    }
+  });
+}
+
+// الأعلى مشاهدة: شورتس يوتيوب + ريلز فيسبوك، مرتبة بالمشاهدات
+function reels(yt, j) {
+  const a = [];
+  yt.forEach(c => (c.top || []).forEach(v => a.push({ p: 'yt', ch: c.n, av: c.av, cid: c.id, id: v.id, ti: v.ti, views: v.views, likes: v.likes, at: v.at })));
+  const m = j && j.meta;
+  if (m && Array.isArray(m.fb)) m.fb.filter(pg => shown({ p: 'fb', n: pg.n })).forEach(pg => (pg.top || []).forEach(v => a.push({ p: 'fb', ch: pg.n, av: '', cid: 'fb' + pg.id, id: v.id, ti: v.ti, views: v.views, at: v.at, th: v.th })));
+  return a.filter(v => v.views > 0).sort((x, y) => y.views - x.views).slice(0, 8);
+}
+
+function renderSlides(list, t) {
+  const key = list.map(v => v.p + v.id).join();
+  if (key !== slideKey) {
+    slideKey = key; slides = list;
+    $('#slides').innerHTML = list.length ? list.map((v, i) =>
+      '<div class="slide' + (v.p === 'fb' ? ' vert' : '') + '" data-i="' + i + '">' +
+        (v.p === 'yt'
+          ? '<img class="bgi" src="https://i.ytimg.com/vi/' + esc(v.id) + '/maxresdefault.jpg" alt="" referrerpolicy="no-referrer" onload="if(this.naturalWidth<200&&!this.dataset.f){this.dataset.f=1;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')}"><img class="pst" alt="" referrerpolicy="no-referrer">'
+          : '<img class="bgi" src="' + esc(v.th) + '" alt="" referrerpolicy="no-referrer"><img class="pst" src="' + esc(v.th) + '" alt="" referrerpolicy="no-referrer">') +
+        '<div class="sl-info"><div class="sl-ch"><svg><use href="#i-' + v.p + '"/></svg>' + (v.av ? '<img src="' + esc(v.av) + '" alt="" referrerpolicy="no-referrer">' : '') + '<span>' + esc(v.ch) + '</span></div>' +
+        '<h3 class="sl-ti">' + esc(v.ti) + '</h3>' +
+        '<div class="sl-views"><b data-k="vw"></b><span>' + noun(v.views, 'view') + '</span><div class="sl-meta" data-k="meta"></div></div></div>' +
+      '</div>').join('') : '<div class="empty">جارٍ تحميل الأعلى مشاهدة…</div>';
+    $$('.slide').forEach((el, i) => { if (list[i].p === 'yt') art(el, list[i].id); });
+    $('#sbar').innerHTML = list.map(() => '<i><b></b></i>').join('');
+    cur = -1; clearInterval(slideTimer);
+    if (list.length) { nextSlide(); if (list.length > 1 && !STILL) slideTimer = setInterval(nextSlide, SLIDE); }
+  } else {
+    slides = list;
+  }
+  $$('.slide').forEach((s, i) => {
+    const v = slides[i]; if (!v) return;
+    $('[data-k=vw]', s).textContent = fmt(v.views);
+    $('[data-k=meta]', s).innerHTML = (v.likes ? '<span><b>' + fmt(v.likes) + '</b> إعجاب</span>' : '') +
+      '<span>نُشر ' + ago(t - Date.parse(v.at)) + '</span>';
+  });
+}
+
+// فيديو رأسي (Shorts): صورته الأصلية كبوستر فوق خلفية مموهة
+function art(el, id) {
+  const im = new Image(); im.referrerPolicy = 'no-referrer';
+  im.onload = () => { if (im.naturalHeight > im.naturalWidth * 1.1) { $('.pst', el).src = im.src; $('.bgi', el).src = im.src; el.classList.add('vert'); } };
+  im.src = 'https://i.ytimg.com/vi/' + id + '/oardefault.jpg';
+}
+
+function nextSlide() {
+  const ss = $$('.slide'), bars = $$('#sbar i'); if (!ss.length) return;
+  cur = (cur + 1) % ss.length;
+  ss.forEach((s, i) => s.classList.toggle('on', i === cur));
+  bars.forEach((b, i) => { b.className = i < cur ? 'done' : ''; });
+  if (bars[cur]) { void bars[cur].offsetWidth; bars[cur].className = 'on'; bars[cur].style.setProperty('--dur', SLIDE + 'ms'); }
+  $('#slideN').textContent = (cur + 1) + ' من ' + ss.length;
+  const id = slides[cur] && slides[cur].cid;
+  $$('.ch').forEach(c => c.classList.toggle('hot', c.dataset.id === id));
+}
+
+function buildTicker(yt, oth, views, t) {
+  const it = [];
+  events.filter(e => Date.now() - e.t < 30 * 60000).forEach(e => it.push(e.html));
+  yt.filter(c => c.last).sort((a, b) => Date.parse(b.last.at) - Date.parse(a.last.at)).forEach(c =>
+    it.push('آخر فيديو على قناة <b>' + esc(c.n) + '</b>: «' + esc(c.last.ti) + '» — <b>' + fmt(c.last.views) + '</b> ' + noun(c.last.views, 'view') + ' · ' + dayAgo(c.last.at)));
+  if (yt.length) {
+    const top = yt[0];
+    it.push('أكبر قناة على يوتيوب: <b>' + esc(top.n) + '</b> بـ <b>' + fmt(top.subs || 0) + '</b> ' + noun(top.subs || 0, 'sub'));
+    it.push('إجمالي مشاهدات قنوات يوتيوب: <b>' + fmt(views) + '</b> ' + noun(views, 'view'));
+  }
+  yt.forEach(c => { const d = delta(c, t); if (d && d.views > 0) it.push('قناة <b>' + esc(c.n) + '</b>: <b>+' + fmt(d.views) + '</b> ' + noun(d.views, 'view') + ' ' + spanTxt(d.mins)); });
+  oth.forEach(o => it.push(({ fb: 'صفحة فيسبوك', ig: 'حساب إنستجرام', tt: 'حساب تيك توك' })[o.p] + ' <b>' + esc(o.n) + '</b>: ' + (o.approx ? '≈ ' : '') + '<b>' + fmt(o.f) + '</b> ' + noun(o.f, 'fol')));
+  const html = it.map(s => '<span>' + s + '</span>').join('');
+  if (!tkNow) setTicker(html); else tkPending = html;
+}
+function setTicker(html) {
+  tkNow = html; tkPending = '';
+  const tk = $('#tk');
+  tk.innerHTML = html + html;
+  requestAnimationFrame(() => {
+    const w = tk.scrollWidth / 2, rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    tk.style.setProperty('--d', Math.max(20, w / (rem * 5.5)).toFixed(1) + 's');
+  });
+}
+$('#tk').addEventListener('animationiteration', () => { if (tkPending && tkPending !== tkNow) setTicker(tkPending); });
+
+/* ---------- clock & status (every second) ---------- */
+function tick() {
+  const now = new Date();
+  const p = {}; clockFmt.formatToParts(now).forEach(x => p[x.type] = x.value);
+  $('#hm').textContent = p.hour + ':' + p.minute;
+  const se = $('#sec'); se.textContent = ':' + p.second; se.classList.remove('t'); void se.offsetWidth; se.classList.add('t');
+  $('#ap').textContent = (p.dayPeriod || '').toUpperCase() === 'AM' ? 'ص' : 'م';
+  $('#date').textContent = fullDate.format(now);
+  const live = $('#live'), bad = failing && Date.now() - lastOk > 90000;
+  live.classList.toggle('bad', bad);
+  $('#liveT').textContent = bad ? 'غير متصل' : 'مباشر';
+  if (bad) $('#upd').textContent = 'نحاول إعادة الاتصال بالمنصات…';
+  else if (D) {
+    const s = Math.max(0, Math.round((Date.now() - D.t) / 1000));
+    $('#upd').textContent = 'آخر تحديث للبيانات ' + (s < 60 ? (s < 2 ? 'الآن' : 'منذ ' + span(s, 'sec')) : ago(s * 1000));
+  }
+  const left = Math.max(0, Math.ceil((nextAt - Date.now()) / 1000));
+  $('#rp').style.strokeDashoffset = (97.4 * left / (POLL / 1000)).toFixed(1);
+  $('#rt').textContent = left + ' ث';
+}
+
+/* ---------- data ---------- */
+async function poll() {
+  try {
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 25000);
+    const r = await fetch(API, { cache: 'no-store', signal: ac.signal });
+    clearTimeout(to);
+    const j = await r.json();
+    if (!j || !j.ok || !Array.isArray(j.yt)) throw new Error((j && j.err) || 'bad data');
+    lastOk = Date.now(); failing = false;
+    try { localStorage.setItem('soc1', JSON.stringify(j)); } catch (e) {}
+    apply(j);
+  } catch (e) {
+    failing = true;
+  }
+  nextAt = Date.now() + POLL;
+  setTimeout(poll, POLL);
+}
+
+/* ---------- background ---------- */
+const cv = $('#bg'), g = cv.getContext('2d');
+const BL = [[255, 45, 74, .2, .12, .2, .6], [61, 139, 255, .17, .88, .18, .55], [228, 64, 122, .14, .7, .92, .5], [37, 244, 238, .1, .18, .9, .45]];
+function rs() { cv.width = Math.max(192, Math.round(innerWidth / 5)); cv.height = Math.max(108, Math.round(innerHeight / 5)); }
+let lf = 0;
+function bg(ts) {
+  requestAnimationFrame(bg);
+  if (ts - lf < 40) return; lf = ts;
+  const w = cv.width, h = cv.height;
+  g.globalCompositeOperation = 'source-over'; g.fillStyle = '#0b0c0f'; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'lighter';
+  BL.forEach((b, i) => {
+    const x = (b[4] + Math.sin(ts / 9000 + i * 1.7) * .09) * w, y = (b[5] + Math.cos(ts / 11000 + i * 2.3) * .09) * h;
+    const r = b[6] * Math.max(w, h) * (1 + Math.sin(ts / 7000 + i) * .07);
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(' + b[0] + ',' + b[1] + ',' + b[2] + ',' + b[3] + ')');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+}
+rs(); addEventListener('resize', rs); requestAnimationFrame(bg);
+
+/* ---------- screen helpers ---------- */
+const ro = new ResizeObserver(() => $$('.spark').forEach(drawSpark));
+ro.observe($('#ytCards'));
+let idleT = 0;
+function wakeUi() { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 3000); }
+addEventListener('mousemove', wakeUi); document.body.classList.add('idle');
+function toggleFs() {
+  if (!document.fullscreenElement) { const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => {}); }
+  else if (document.exitFullscreen) document.exitFullscreen();
+}
+$('#fs').addEventListener('click', toggleFs);
+addEventListener('dblclick', toggleFs);
+addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') toggleFs(); });
+document.addEventListener('fullscreenchange', () => { $('#fs').textContent = document.fullscreenElement ? 'خروج من ملء الشاشة' : 'ملء الشاشة'; });
+async function keepAwake() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') await navigator.wakeLock.request('screen'); } catch (e) {} }
+keepAwake(); document.addEventListener('visibilitychange', keepAwake);
+setTimeout(() => { if (navigator.onLine) location.reload(); }, 6 * 3600 * 1000);
+setTimeout(() => document.body.classList.remove('intro'), 3000);
+
+try { const c = JSON.parse(localStorage.getItem('soc1') || 'null'); if (c && c.ok) { D = c; apply(c); } } catch (e) {}
+tick(); setTimeout(() => { tick(); setInterval(tick, 1000); }, 1000 - Date.now() % 1000);
+poll();
+}
+</script>
+</body>
+</html>
