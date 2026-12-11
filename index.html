@@ -7,6 +7,7 @@
 <meta name="description" content="شاشة حية لإحصائيات قنوات يوتيوب وصفحات فيسبوك وإنستجرام وتيك توك.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b0c0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='13' height='13' rx='3.5' fill='%23ff2d4a'/%3E%3Crect x='17' y='2' width='13' height='13' rx='3.5' fill='%233d8bff'/%3E%3Crect x='2' y='17' width='13' height='13' rx='3.5' fill='%23e4407a'/%3E%3Crect x='17' y='17' width='13' height='13' rx='3.5' fill='%2325f4ee'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
@@ -35,7 +36,7 @@ img{display:block}
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 #stage{position:relative;z-index:1;height:100%;display:grid;
-  grid-template-rows:auto minmax(0,16.5fr) minmax(0,23.5fr) minmax(0,13fr) auto;
+  grid-template-rows:auto minmax(0,16.5fr) minmax(0,23.1fr) minmax(0,13.4fr) auto;
   gap:1rem;padding:1.3rem 2rem .9rem}
 .card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.018));border:1px solid var(--ln);border-radius:1.2rem;overflow:hidden}
 
@@ -195,15 +196,15 @@ h1{font:700 2.05rem/1.1 var(--fd)}
 @keyframes fly{0%{opacity:0;transform:translateY(.8rem) scale(.8)}15%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-2.6rem)}}
 
 /* other platforms card */
-.pc{display:grid;grid-template-columns:4rem minmax(0,1fr);column-gap:1.1rem;padding:.85rem 1.4rem;align-items:start}
+.pc{display:grid;grid-template-columns:4rem minmax(0,1fr);column-gap:1.1rem;padding:.7rem 1.4rem;align-items:start}
 .pc-ic{width:4rem;height:4rem;margin-top:.15rem}
 .pc-ic svg{width:100%;height:100%}
 .pc-stack{display:grid;height:100%}
-.acct{grid-area:1/1;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;align-content:space-between;column-gap:1rem;row-gap:.3rem;opacity:0;transform:translateY(.8rem);transition:opacity .8s var(--ease),transform .8s var(--ease);pointer-events:none}
+.acct{grid-area:1/1;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;align-content:space-between;column-gap:1rem;row-gap:.3rem;opacity:0;transform:translateY(-.7rem);transition:opacity .8s var(--ease),transform .8s var(--ease);pointer-events:none}
 .acct.on{opacity:1;transform:none}
 .acct .pc-nm{grid-column:1;padding-inline-end:9rem}
 .acct .goal{grid-column:1/-1;padding-top:.4rem;align-self:end}
-.pc-chip{position:absolute;top:.9rem;left:1.4rem;z-index:2;display:inline-flex;align-items:center;gap:.45rem;font-size:1.1rem;color:var(--ok);white-space:nowrap}
+.pc-chip{position:absolute;top:.8rem;left:1.4rem;z-index:2;display:inline-flex;align-items:center;gap:.45rem;font-size:1.1rem;color:var(--ok);white-space:nowrap}
 .pc-chip i{width:.62rem;height:.62rem;border-radius:50%;background:currentColor}
 .pc-chip em{font-style:normal;color:var(--mu)}
 .pc.man .pc-chip{color:var(--mu)}.pc.man .pc-chip i{background:none;border:1.5px solid currentColor}
