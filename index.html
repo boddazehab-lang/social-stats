@@ -495,8 +495,15 @@ function others(j) {
     const have = new Set(live.map(x => x.h.toLowerCase()));
     ig = [...live, ...ig.filter(x => !have.has(x.h.toLowerCase()))];
   }
+  // تيك توك: مباشر من تطبيق TikTok for Developers (j.tt)، والقراءة اليدوية للحسابات اللي لسه مش مربوطة
+  let tt = MANUAL.items.filter(x => x.p === 'tt');
+  if (j && Array.isArray(j.tt) && j.tt.length) {
+    const live = j.tt.map(x => ({ p: 'tt', n: x.n || x.h, h: '@' + x.h, f: x.f, likes: x.likes, vids: x.vids, views: x.views, live: 1 }));
+    const have = new Set(live.map(x => x.h.toLowerCase()));
+    tt = [...live, ...tt.filter(x => !have.has(x.h.toLowerCase()))];
+  }
   const big = a => a.slice().sort((x, y) => (y.f || 0) - (x.f || 0));
-  return [...big(fb), ...big(ig), ...big(MANUAL.items.filter(x => x.p === 'tt'))].filter(shown);
+  return [...big(fb), ...big(ig), ...big(tt)].filter(shown);
 }
 
 function delta(c, t) {
@@ -719,6 +726,7 @@ function reels(yt, j) {
   yt.forEach(c => (c.top || []).forEach(v => a.push({ p: 'yt', ch: c.n, av: c.av, cid: c.id, id: v.id, ti: v.ti, views: v.views, likes: v.likes, at: v.at })));
   const m = j && j.meta;
   if (m && Array.isArray(m.fb)) m.fb.filter(pg => shown({ p: 'fb', n: pg.n })).forEach(pg => (pg.top || []).forEach(v => a.push({ p: 'fb', ch: pg.n, av: '', cid: 'fb' + pg.id, id: v.id, ti: v.ti, views: v.views, at: v.at, th: v.th })));
+  if (j && Array.isArray(j.tt)) j.tt.filter(u => shown({ p: 'tt', h: u.h })).forEach(u => (u.top || []).forEach(v => a.push({ p: 'tt', ch: u.n || '@' + u.h, av: u.av || '', cid: 'tt' + u.h, id: v.id, ti: v.ti, views: v.views, likes: v.likes, at: v.at, th: v.th })));
   return a.filter(v => v.views > 0).sort((x, y) => y.views - x.views).slice(0, 8);
 }
 
@@ -727,7 +735,7 @@ function renderSlides(list, t) {
   if (key !== slideKey) {
     slideKey = key; slides = list;
     $('#slides').innerHTML = list.length ? list.map((v, i) =>
-      '<div class="slide' + (v.p === 'fb' ? ' vert' : '') + '" data-i="' + i + '">' +
+      '<div class="slide' + (v.p !== 'yt' ? ' vert' : '') + '" data-i="' + i + '">' +
         (v.p === 'yt'
           ? '<img class="bgi" src="https://i.ytimg.com/vi/' + esc(v.id) + '/maxresdefault.jpg" alt="" referrerpolicy="no-referrer" onload="if(this.naturalWidth<200&&!this.dataset.f){this.dataset.f=1;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')}"><img class="pst" alt="" referrerpolicy="no-referrer">'
           : '<img class="bgi" src="' + esc(v.th) + '" alt="" referrerpolicy="no-referrer"><img class="pst" src="' + esc(v.th) + '" alt="" referrerpolicy="no-referrer">') +
@@ -744,6 +752,8 @@ function renderSlides(list, t) {
   }
   $$('.slide').forEach((s, i) => {
     const v = slides[i]; if (!v) return;
+    // روابط صور تيك توك/فيسبوك بتنتهي بعد ساعات: نحدّثها لما السيرفر يبعت رابط جديد
+    if (v.p !== 'yt' && v.th) $$('.bgi, .pst', s).forEach(im => { if (im.getAttribute('src') !== v.th) im.src = v.th; });
     $('[data-k=vw]', s).textContent = fmt(v.views);
     $('[data-k=meta]', s).innerHTML = (v.likes ? '<span><b>' + fmt(v.likes) + '</b> ' + noun(v.likes, 'like') + '</span>' : '') +
       '<span>' + L('نُشر ', 'Posted ') + ago(t - Date.parse(v.at)) + '</span>';
