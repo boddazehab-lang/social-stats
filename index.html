@@ -75,10 +75,11 @@ h1{font:700 2.05rem/1.1 var(--fd)}
 
 /* ---------- odometer ---------- */
 .odo{display:inline-flex;direction:ltr;unicode-bidi:isolate;font-family:var(--fd);font-weight:600;line-height:1.1;white-space:nowrap}
-.odo .dg{display:inline-block;height:1.1em;overflow:hidden}
+/* --dh = ارتفاع الرقم بالبكسل الصحيح (بيتحسب في odoH): كل الأرقام تقف على نفس الخط من غير كسور بكسل */
+.odo .dg{display:inline-block;height:var(--dh,1.1em);overflow:hidden}
 .odo .st{display:block;transition:transform 1.6s var(--ease)}
-.odo .st i{display:block;height:1.1em;font-style:normal;text-align:center}
-.odo .sp{display:inline-block}
+.odo .st i{display:block;height:var(--dh,1.1em);line-height:var(--dh,1.1em);font-style:normal;text-align:center}
+.odo .sp{display:inline-block;height:var(--dh,1.1em);line-height:var(--dh,1.1em)}
 .xl{font-size:4.9rem;font-weight:800;letter-spacing:-.01em}
 .lg{font-size:3rem;font-weight:700}
 .md{font-size:2.1rem;font-weight:600}
@@ -165,7 +166,8 @@ h1{font:700 2.05rem/1.1 var(--fd)}
 .ch-main{position:relative;display:flex;align-items:baseline;gap:.6rem}
 .ch-main .u{color:var(--mu);font-size:1.15rem}
 .ch-stats{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,.85fr);gap:.8rem;padding-top:.65rem;border-top:1px solid var(--ln)}
-.ch-stats>div{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
+.ch-stats>div{display:flex;align-items:baseline;gap:.55rem;min-width:0}
+.ch-stats>div+div{border-inline-start:1px solid var(--ln);padding-inline-start:.8rem}
 .ch-stats p{color:var(--mu);font-size:1.1rem}
 .trend{position:relative;flex:1 1 2.2rem;min-height:2.2rem;max-height:7rem;display:flex;flex-direction:column;justify-content:flex-end}
 /* نمو آخر 24 ساعة: جنب رقم المشتركين (المساحة الفاضية) بدل ما يركب فوق المنحنى */
@@ -509,17 +511,32 @@ function odo(el, n, pre) {
     el.innerHTML = ch.map(c => /\d/.test(c) ? '<span class="dg">' + STRIP + '</span>' : '<span class="sp">' + esc(c) + '</span>').join('');
     void el.offsetWidth;
   }
-  const st = $$('.st', el); let k = 0;
+  const h = odoH(el), st = $$('.st', el); let k = 0;
   const nd = ch.filter(c => /\d/.test(c)).length;
   ch.forEach(c => {
     if (!/\d/.test(c)) return;
     const s = st[k];
     s.style.transitionDelay = ((nd - 1 - k) * 70) + 'ms';
-    s.style.transform = 'translateY(' + (-c * 10) + '%)';
+    s.style.transform = 'translate3d(0,' + (-c * h) + 'px,0)';
     k++;
   });
   el.dataset.v = str;
 }
+// ارتفاع خانة الرقم = 1.1 × حجم الخط، مقرّب لأقرب بكسل صحيح
+function odoH(el) {
+  const h = Math.max(1, Math.round(parseFloat(getComputedStyle(el).fontSize) * 1.1));
+  if (el.style.getPropertyValue('--dh') !== h + 'px') el.style.setProperty('--dh', h + 'px');
+  return h;
+}
+// لما مقاس الشاشة يتغير: نعيد حساب الارتفاع ونرصّ الأرقام في أماكنها من غير حركة
+function odoRefit() {
+  $$('.odo').forEach(el => {
+    if (!el.dataset.v) return;
+    const h = odoH(el); let k = 0; const st = $$('.st', el);
+    [...el.dataset.v].forEach(c => { if (!/\d/.test(c) || !st[k]) return; st[k].style.transitionDelay = '0ms'; st[k].style.transition = 'none'; st[k].style.transform = 'translate3d(0,' + (-c * h) + 'px,0)'; void st[k].offsetWidth; st[k].style.transition = ''; k++; });
+  });
+}
+addEventListener('resize', () => { clearTimeout(odoRefit.t); odoRefit.t = setTimeout(odoRefit, 150); });
 
 /* ---------- state ---------- */
 // lastOk يبدأ من وقت الفتح: رد بطيء واحد بعد إعادة التحميل ما يقلبش الشاشة «غير متصل» (المهلة 90 ث)
