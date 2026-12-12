@@ -643,6 +643,8 @@ function renderYt(yt, t) {
         '<div class="trend"><svg class="spark" data-k="spark"></svg></div>' +
         '<div class="goal" data-k="goal"></div>' +
       '</article>').join('');
+    // كل منحنى يتعاد رسمه لما مقاسه هو يتغير (مثلًا بعد تحميل الخط)، مش بس لما الصف كله يتغير
+    if (typeof ro !== 'undefined') $$('.spark', box).forEach(s => ro.observe(s));
   }
   yt.forEach(c => {
     const el = $('[data-id="' + c.id + '"]', box); if (!el) return;
@@ -1079,8 +1081,10 @@ rs(); addEventListener('resize', () => { rs(); if (RM) { aurora(9000); flow(9000
 if (RM) { aurora(9000); flow(9000, 0); } else requestAnimationFrame(bg);
 
 /* ---------- screen helpers ---------- */
-const ro = new ResizeObserver(() => $$('.spark').forEach(drawSpark));
+var ro = new ResizeObserver(() => $$('.spark').forEach(drawSpark));
 ro.observe($('#ytCards'));
+$$('.spark').forEach(s => ro.observe(s));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => $$('.spark').forEach(drawSpark));
 let idleT = 0;
 function wakeUi() { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 3000); }
 addEventListener('mousemove', wakeUi); document.body.classList.add('idle');
