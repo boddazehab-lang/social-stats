@@ -241,6 +241,35 @@ h1{font:700 2.05rem/1.1 var(--fd)}
 .tk-track span::after{content:'';width:.45rem;height:.45rem;margin-inline:1.8rem;transform:rotate(45deg);background:var(--yt);opacity:.8}
 .tk-track b{font-family:var(--fd);font-weight:600}
 @keyframes tk{from{transform:translateX(0)}to{transform:translateX(50%)}}
+/* مهام القنوات (شاتات Claude الخاصة بالقنوات) — أجهزة عبدالله بس */
+#ticker.has-tq{grid-template-columns:auto auto minmax(0,1fr) auto}
+.tq{display:flex;align-items:center;gap:.55rem;min-width:0;max-width:60rem;overflow:hidden}
+.tq[hidden]{display:none}
+.tq-l{flex:none;font:700 1.08rem var(--fd);white-space:nowrap;padding:.35rem .95rem;border-radius:.6rem;background:rgba(255,255,255,.1)}
+.tq-c{display:inline-flex;align-items:center;gap:.5rem;flex:none;max-width:24rem;padding:.3rem .9rem;border-radius:99rem;border:1px solid var(--ln);font-size:1.05rem;color:var(--mu);white-space:nowrap}
+.tq-c i{width:.62rem;height:.62rem;border-radius:50%;flex:none;background:var(--ok)}
+.tq-c.s-run i{animation:tqp 1.6s ease-in-out infinite}
+.tq-c.s-need{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.13);color:#ffd590}
+.tq-c.s-need i{background:var(--warn)}
+.tq-c.s-done i{background:var(--mu);opacity:.7}
+.tq-c b{color:var(--ink);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tq-c em{font:500 1rem var(--fd);font-style:normal;opacity:.85}
+@keyframes tqp{50%{opacity:.25}}
+.need{position:fixed;z-index:30;top:1.3rem;left:50%;width:min(66rem,calc(100vw - 4rem));transform:translateX(-50%);display:flex;align-items:center;gap:1.4rem;padding:1.2rem 1.8rem;border-radius:1.3rem;
+  background:linear-gradient(180deg,#281e0c,#16120a);border:2px solid rgba(255,176,32,.75);box-shadow:0 0 0 0 rgba(255,176,32,.5),0 1.2rem 3rem rgba(0,0,0,.6);animation:ndIn .7s var(--ease) both,ndGlow 2.2s ease-out .7s infinite;cursor:pointer}
+.need[hidden]{display:none}
+.nd-ic{flex:none;width:4.4rem;height:4.4rem;border-radius:50%;display:grid;place-items:center;color:#1b1406;background:var(--warn)}
+.nd-ic svg{width:2.5rem;height:2.5rem}
+.nd-tx{min-width:0;flex:1}
+.nd-k{display:flex;align-items:baseline;gap:.9rem;color:#ffd590;font-size:1.15rem;white-space:nowrap}
+.nd-k b{font:700 1.3rem var(--fd);color:var(--warn)}
+.nd-k em{font-style:normal;margin-inline-start:auto;padding:.1rem .7rem;border-radius:99rem;background:rgba(255,176,32,.18)}
+.nd-k em:empty{display:none}
+.need h3{font:700 2.1rem/1.25 var(--fd);margin:.2rem 0 .15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nd-q{color:#e9e2d2;font-size:1.25rem;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.nd-q:empty{display:none}
+@keyframes ndIn{from{opacity:0;transform:translate(-50%,-2.5rem)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes ndGlow{0%{box-shadow:0 0 0 0 rgba(255,176,32,.55),0 1.2rem 3rem rgba(0,0,0,.6)}100%{box-shadow:0 0 0 1.6rem rgba(255,176,32,0),0 1.2rem 3rem rgba(0,0,0,.6)}}
 .ring{display:flex;align-items:center;gap:.55rem;color:var(--mu);font:500 1.1rem var(--fd)}
 .ring svg{width:2.1rem;height:2.1rem;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:3;stroke:rgba(255,255,255,.12)}
@@ -357,11 +386,21 @@ body:not(.idle) #fs,#fs:focus-visible{opacity:1}
   </section>
 
   <footer id="ticker">
+    <div class="tq" id="tq" hidden></div>
     <div class="tk-lbl" data-en="NOW">الآن</div>
     <div class="tk-win"><div class="tk-track" id="tk"></div></div>
     <div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="rp" id="rp" cx="18" cy="18" r="15.5"/></svg><span id="rt"></span></div>
   </footer>
 </main>
+<!-- تنبيه «مطلوب وجودك على اللابتوب»: أجهزة عبدالله بس (بعد #k=المفتاح) -->
+<div class="need" id="need" hidden role="alert" aria-live="assertive">
+  <div class="nd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5V15H4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2 17h20l-1.2 2.2a1.5 1.5 0 0 1-1.3.8H4.5a1.5 1.5 0 0 1-1.3-.8z" fill="currentColor"/></svg></div>
+  <div class="nd-tx">
+    <p class="nd-k"><b data-en="You're needed at the laptop">مطلوب وجودك على اللابتوب</b><span id="ndAge"></span><em id="ndMore"></em></p>
+    <h3 id="ndTi"></h3>
+    <p class="nd-q" id="ndQ"></p>
+  </div>
+</div>
 
 <script>
 {
@@ -845,6 +884,81 @@ async function poll() {
   setTimeout(poll, POLL);
 }
 
+/* ---------- مهام القنوات + تنبيه «مطلوب وجودك» (أجهزة عبدالله بس) ----------
+   الـ hook على اللاب بيبعت حالة شاتات Claude الخاصة بالقنوات للـ Apps Script. الشاشة بتقراها بالمفتاح كل 10 ث.
+   تشغيل الوضع ده على جهاز: افتح اللينك مرة واحدة وفي آخره #k=المفتاح (بيتحفظ على الجهاز ويتشال من اللينك). */
+const TAPI = API.replace('?s=1', '?s=tasks');
+let OWN = ''; try { OWN = localStorage.getItem('ownKey') || ''; } catch (e) {}
+{
+  const mk = location.hash.match(/[#&]k=([A-Za-z0-9]{6,40})/);
+  if (mk) { OWN = mk[1]; try { localStorage.setItem('ownKey', OWN); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); }
+}
+let TK = [], tkSkew = 0, ndSeen = new Set(), ndHide = '', ndChimeAt = 0;
+const TST = { need: L('بانتظارك', 'Needs you'), run: L('قيد التنفيذ', 'Running'), done: L('اكتملت', 'Done') };
+function dur(ms) {
+  const m = Math.max(0, Math.round(ms / 60000));
+  if (m < 1) return L('الآن', 'now');
+  if (m < 60) return EN ? m + ' min' : m + ' د';
+  const h = Math.floor(m / 60), r = m % 60;
+  return EN ? h + ' h' + (r ? ' ' + r + ' min' : '') : h + ' س' + (r ? ' ' + r + ' د' : '');
+}
+const since = x => { const ms = Date.now() - tkSkew - x.since; return ms < 60000 ? L('الآن', 'just now') : EN ? dur(ms) + ' ago' : 'منذ ' + dur(ms); };
+async function pollTasks() {
+  if (!OWN) return;
+  try {
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 20000);
+    const r = await fetch(TAPI + '&a=' + encodeURIComponent(OWN) + '&nc=' + Date.now(), { cache: 'no-store', signal: ac.signal });
+    clearTimeout(to);
+    const j = await r.json();
+    if (j && j.err === 'not allowed') { OWN = ''; try { localStorage.removeItem('ownKey'); } catch (e) {} TK = []; renderTasks(); return; }
+    if (j && j.ok && Array.isArray(j.tasks)) { tkSkew = Date.now() - j.now; TK = j.tasks; renderTasks(); }
+  } catch (e) {}
+  setTimeout(pollTasks, 10000);
+}
+function renderTasks() {
+  const now = Date.now() - tkSkew, ord = { need: 0, run: 1, done: 2 };
+  const list = TK.filter(x => x.st !== 'done' || now - x.t < 2 * 3600e3)
+    .sort((a, b) => ord[a.st] - ord[b.st] || (a.st === 'need' ? a.since - b.since : b.t - a.t));
+  const tq = $('#tq'), ft = $('#ticker');
+  tq.hidden = !list.length; ft.classList.toggle('has-tq', !!list.length);
+  tq.innerHTML = list.length ? '<span class="tq-l">' + L('مهام القنوات', 'Channel tasks') + '</span>' + list.map(x =>
+    '<span class="tq-c s-' + x.st + '" title="' + esc(x.q || '') + '"><i></i><b>' + esc(x.ti || '—') + '</b><em>' + TST[x.st] + ' · ' + since(x) + '</em></span>').join('') : '';
+  // الشريحة اللي مش هتظهر كاملة تستخبى بدل ما تتقطع
+  if (list.length) { const b = tq.getBoundingClientRect(); $$('.tq-c', tq).forEach(c => { const r = c.getBoundingClientRect(); if (EN ? r.right > b.right + 1 : r.left < b.left - 1) c.style.display = 'none'; }); }
+  // التنبيه: أقدم شات مستنيك
+  const needs = list.filter(x => x.st === 'need'), nd = $('#need');
+  const top = needs.find(x => x.id + x.since !== ndHide);
+  if (!top) { nd.hidden = true; } else {
+    $('#ndTi').textContent = top.ti || '—';
+    $('#ndQ').textContent = top.q || '';
+    $('#ndAge').textContent = since(top);
+    $('#ndMore').textContent = needs.length > 1 ? L('+' + (needs.length - 1) + ' غيرها', '+' + (needs.length - 1) + ' more') : '';
+    nd.dataset.k = top.id + top.since;
+    nd.hidden = false;
+  }
+  // صوت تنبيه لكل طلب جديد، ويتكرر كل 10 دقايق طول ما فيه حد مستنيك
+  const fresh = needs.some(x => !ndSeen.has(x.id + x.since));
+  needs.forEach(x => ndSeen.add(x.id + x.since));
+  if (needs.length && (fresh || Date.now() - ndChimeAt > 10 * 60e3)) { ndChimeAt = Date.now(); chime(); }
+}
+$('#need').addEventListener('click', () => { ndHide = $('#need').dataset.k || ''; renderTasks(); });
+let actx = null;
+function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} }
+['pointerdown', 'keydown', 'touchstart'].forEach(t => addEventListener(t, unlockAudio, { passive: true }));
+function chime() {
+  try {
+    unlockAudio(); if (!actx || actx.state !== 'running') return;
+    const t0 = actx.currentTime;
+    [[880, 0], [1320, .18], [1760, .36]].forEach(([f, d]) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(.18, t0 + d + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + d + .5);
+      o.connect(g).connect(actx.destination); o.start(t0 + d); o.stop(t0 + d + .55);
+    });
+  } catch (e) {}
+}
+setInterval(() => { if (TK.length) renderTasks(); }, 20000);
+
 /* ---------- background ---------- */
 const cv = $('#bg'), g = cv.getContext('2d');
 const BL = [[255, 45, 74, .2, .12, .2, .6], [61, 139, 255, .17, .88, .18, .55], [228, 64, 122, .14, .7, .92, .5], [37, 244, 238, .1, .18, .9, .45]];
@@ -921,6 +1035,7 @@ setTimeout(() => document.body.classList.remove('intro'), 3000);
 try { const c = JSON.parse(localStorage.getItem('soc1') || 'null'); if (c && c.ok) { D = c; apply(c); } } catch (e) {}
 tick(); setTimeout(() => { tick(); setInterval(tick, 1000); }, 1000 - Date.now() % 1000);
 poll();
+pollTasks();
 }
 </script>
 </body>
