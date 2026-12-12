@@ -26,20 +26,18 @@ html{font-size:min(calc(100vw / 120),calc(100vh / 67.5));background:var(--bg)}
 body{height:100vh;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:500 1.15rem/1.45 var(--f);-webkit-font-smoothing:antialiased}
 body.idle{cursor:none}
 img{display:block}
-#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
-.fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
-  background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
-  background-size:4rem 4rem;
-  -webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 45%,#000 35%,transparent 85%);mask-image:radial-gradient(ellipse 80% 70% at 50% 45%,#000 35%,transparent 85%)}
-.fx::after{content:'';position:absolute;top:0;bottom:0;left:0;width:22%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);animation:scan 16s linear infinite}
-@keyframes scan{from{transform:translateX(-110%)}to{transform:translateX(560%)}}
-.grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.07;
+/* الخلفية (من غير مربعات): #bg = ألوان المنصات الناعمة (أورورا)، #fl = شرايط حرير بتتموّج + شرارات طالعة لفوق زي الإعجابات */
+#bg,#fl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.vig{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 48%,transparent 55%,rgba(5,6,8,.55) 100%)}
+.grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
 #stage{position:relative;z-index:1;height:100%;display:grid;
   grid-template-rows:auto minmax(0,16.5fr) minmax(0,23.1fr) minmax(0,13.4fr) auto;
   gap:1rem;padding:1.3rem 2rem .9rem}
 .card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.018));border:1px solid var(--ln);border-radius:1.2rem;overflow:hidden}
+/* زجاج غامق تحت كل كارت: الحركة اللي ورا تبان ناعمة والكلام يفضل واضح */
+#stage .card{background-color:rgba(12,13,17,.56)}
 
 /* ---------- header ---------- */
 #top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:4.2rem}
@@ -237,7 +235,7 @@ h1{font:700 2.05rem/1.1 var(--fd)}
 .pc[data-p=tt]{background:linear-gradient(180deg,rgba(37,244,238,.07),rgba(255,255,255,.015))}
 
 /* ---------- ticker ---------- */
-#ticker{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1rem;height:3.3rem;border-radius:.9rem;background:rgba(255,255,255,.04);border:1px solid var(--ln);padding:0 .45rem 0 1rem}
+#ticker{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1rem;height:3.3rem;border-radius:.9rem;background:linear-gradient(rgba(255,255,255,.04),rgba(255,255,255,.04)),rgba(12,13,17,.62);border:1px solid var(--ln);padding:0 .45rem 0 1rem}
 .tk-lbl{background:var(--yt);color:#fff;font:700 1.15rem var(--fd);padding:.35rem 1.05rem;border-radius:.6rem}
 .tk-win{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
 .tk-track{display:flex;width:max-content;animation:tk var(--d,80s) linear infinite}
@@ -323,7 +321,8 @@ body:not(.idle) #fs,#fs:focus-visible{opacity:1}
 </head>
 <body class="intro">
 <canvas id="bg" aria-hidden="true"></canvas>
-<div class="fx" aria-hidden="true"></div>
+<canvas id="fl" aria-hidden="true"></canvas>
+<div class="vig" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -981,27 +980,103 @@ function chime() {
 }
 setInterval(() => { if (TK.length) renderTasks(); }, 20000);
 
-/* ---------- background ---------- */
+/* ---------- background: أورورا + شرايط حرير + شرارات (motion graphics هادية) ---------- */
 const cv = $('#bg'), g = cv.getContext('2d');
-const BL = [[255, 45, 74, .2, .12, .2, .6], [61, 139, 255, .17, .88, .18, .55], [228, 64, 122, .14, .7, .92, .5], [37, 244, 238, .1, .18, .9, .45]];
-function rs() { cv.width = Math.max(192, Math.round(innerWidth / 5)); cv.height = Math.max(108, Math.round(innerHeight / 5)); }
-let lf = 0;
-function bg(ts) {
-  requestAnimationFrame(bg);
-  if (ts - lf < 40) return; lf = ts;
+const fl = $('#fl'), f = fl.getContext('2d');
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ألوان المنصات: يوتيوب، فيسبوك، إنستجرام، تيك توك
+const PC = { yt: [255, 45, 74], fb: [61, 139, 255], ig: [228, 64, 122], tt: [37, 244, 238] };
+const BL = [[...PC.yt, .17, .1, .16, .62], [...PC.fb, .15, .9, .2, .58], [...PC.ig, .12, .72, .95, .52], [...PC.tt, .08, .16, .92, .46]];
+// كل شريط: خط نص بيتموّج + سُمك بيتنفّس + لونين من ألوان المنصات + اتجاه حركة
+const RB = [
+  { y: .62, a: [.085, .04], k: [1.6, 3.1], s: [1 / 23000, -1 / 31000], th: .11, c: [PC.yt, PC.ig], al: .26, ph: 0 },
+  { y: .82, a: [.07, .035], k: [1.2, 2.6], s: [-1 / 27000, 1 / 19000], th: .09, c: [PC.fb, PC.tt], al: .22, ph: 2.1 },
+  { y: .3, a: [.06, .03], k: [1.9, 3.7], s: [1 / 33000, 1 / 21000], th: .07, c: [PC.tt, PC.fb], al: .16, ph: 4.2 }
+];
+const rgba = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
+let SP = [], SPR = {};
+function sprite(c) {   // نقطة منوّرة جاهزة (أسرع من رسمها كل مرة)
+  const s = document.createElement('canvas'); s.width = s.height = 32;
+  const x = s.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+  gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.18, rgba(c, .9)); gr.addColorStop(.5, rgba(c, .22)); gr.addColorStop(1, rgba(c, 0));
+  x.fillStyle = gr; x.fillRect(0, 0, 32, 32); return s;
+}
+Object.keys(PC).forEach(k => SPR[k] = sprite(PC[k]));
+function seedSparks() {
+  const n = Math.round(Math.min(60, Math.max(28, fl.width / 22))), keys = Object.keys(PC);
+  SP = Array.from({ length: n }, (_, i) => ({ x: Math.random(), y: Math.random(), v: .012 + Math.random() * .022, sw: Math.random() * 6.28, r: 3 + Math.random() * 6, k: keys[i % 4], tw: Math.random() * 6.28 }));
+}
+function rs() {
+  cv.width = Math.max(192, Math.round(innerWidth / 5)); cv.height = Math.max(108, Math.round(innerHeight / 5));
+  const sc = Math.min(.5, 1280 / innerWidth);   // نص الدقة (وبحد أقصى 1280 عرض) علشان التليفزيون يفضل خفيف
+  fl.width = Math.round(innerWidth * sc); fl.height = Math.round(innerHeight * sc);
+  seedSparks();
+}
+function aurora(ts) {
   const w = cv.width, h = cv.height;
   g.globalCompositeOperation = 'source-over'; g.fillStyle = '#0b0c0f'; g.fillRect(0, 0, w, h);
   g.globalCompositeOperation = 'lighter';
   BL.forEach((b, i) => {
-    const x = (b[4] + Math.sin(ts / 9000 + i * 1.7) * .09) * w, y = (b[5] + Math.cos(ts / 11000 + i * 2.3) * .09) * h;
-    const r = b[6] * Math.max(w, h) * (1 + Math.sin(ts / 7000 + i) * .07);
+    const x = (b[4] + Math.sin(ts / 13000 + i * 1.7) * .1) * w, y = (b[5] + Math.cos(ts / 17000 + i * 2.3) * .1) * h;
+    const r = b[6] * Math.max(w, h) * (1 + Math.sin(ts / 9000 + i) * .08);
     const gr = g.createRadialGradient(x, y, 0, x, y, r);
-    gr.addColorStop(0, 'rgba(' + b[0] + ',' + b[1] + ',' + b[2] + ',' + b[3] + ')');
-    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    gr.addColorStop(0, rgba(b, b[3])); gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
   });
 }
-rs(); addEventListener('resize', rs); requestAnimationFrame(bg);
+function ribbon(R, ts, w, h) {
+  const N = 72, top = [], bot = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, X = u * 6.283;
+    const cy = R.y + R.a[0] * Math.sin(R.k[0] * X + ts * R.s[0] * 6.283 + R.ph) + R.a[1] * Math.sin(R.k[1] * X + ts * R.s[1] * 6.283 + R.ph * 1.7);
+    const th = R.th * (.45 + .55 * (.5 + .5 * Math.sin(1.3 * X - ts / 14000 + R.ph))) * Math.sin(Math.PI * Math.min(1, Math.max(0, u * 1.08 - .04)));
+    top.push([u * w, (cy - th / 2) * h]); bot.push([u * w, (cy + th / 2) * h]);
+  }
+  const lg = f.createLinearGradient(0, 0, w, 0);
+  lg.addColorStop(0, rgba(R.c[0], 0)); lg.addColorStop(.25, rgba(R.c[0], R.al)); lg.addColorStop(.75, rgba(R.c[1], R.al)); lg.addColorStop(1, rgba(R.c[1], 0));
+  f.beginPath(); top.forEach((p, i) => i ? f.lineTo(p[0], p[1]) : f.moveTo(p[0], p[1]));
+  for (let i = bot.length - 1; i >= 0; i--) f.lineTo(bot[i][0], bot[i][1]);
+  f.closePath(); f.fillStyle = lg; f.fill();
+  // خيوط الحرير: خطوط رفيعة جوه الشريط + حافة منوّرة
+  const eg = f.createLinearGradient(0, 0, w, 0);
+  eg.addColorStop(0, 'rgba(255,255,255,0)'); eg.addColorStop(.3, rgba(R.c[0], R.al * 2.6)); eg.addColorStop(.7, rgba(R.c[1], R.al * 2.6)); eg.addColorStop(1, 'rgba(255,255,255,0)');
+  f.lineWidth = Math.max(1, h / 500);
+  for (let t = 0; t <= 6; t++) {
+    const m = t / 6;
+    f.globalAlpha = t === 0 ? 1 : .22;
+    f.strokeStyle = eg; f.beginPath();
+    top.forEach((p, i) => { const y = p[1] + (bot[i][1] - p[1]) * m; i ? f.lineTo(p[0], y) : f.moveTo(p[0], y); });
+    f.stroke();
+  }
+  f.globalAlpha = 1;
+}
+function flow(ts, dt) {
+  const w = fl.width, h = fl.height;
+  f.globalCompositeOperation = 'source-over'; f.clearRect(0, 0, w, h);
+  f.globalCompositeOperation = 'lighter';
+  RB.forEach(R => ribbon(R, ts, w, h));
+  // شرارات طالعة لفوق بهدوء، بتلمع وتطفي
+  SP.forEach(p => {
+    p.y -= p.v * dt / 1000; p.sw += dt / 2600; p.tw += dt / 900;
+    if (p.y < -.05) { p.y = 1.05; p.x = Math.random(); }
+    const x = (p.x + Math.sin(p.sw) * .012) * w, y = p.y * h;
+    const life = Math.min(1, (1.05 - p.y) * 3, (p.y + .05) * 4);
+    f.globalAlpha = Math.max(0, life) * (.5 + .4 * Math.sin(p.tw));
+    const s = p.r * (h / 540) * 2;
+    f.drawImage(SPR[p.k], x - s / 2, y - s / 2, s, s);
+  });
+  f.globalAlpha = 1;
+}
+let lf = 0, la = 0;
+function bg(ts) {
+  if (!RM) requestAnimationFrame(bg);
+  if (ts - lf < 33) return;          // ~30 إطار في الثانية
+  const dt = Math.min(100, ts - (lf || ts)); lf = ts;
+  if (ts - la > 66) { la = ts; aurora(ts); }   // الأورورا بطيئة: 15 إطار كفاية
+  flow(ts, dt);
+}
+rs(); addEventListener('resize', () => { rs(); if (RM) { aurora(9000); flow(9000, 0); } });
+if (RM) { aurora(9000); flow(9000, 0); } else requestAnimationFrame(bg);
 
 /* ---------- screen helpers ---------- */
 const ro = new ResizeObserver(() => $$('.spark').forEach(drawSpark));
