@@ -300,6 +300,9 @@ body:not(.idle) #fs,#fs:focus-visible{opacity:1}
 [dir=ltr] .g-b i{background:linear-gradient(90deg,#ffb020,#ffd76e)}
 [dir=ltr] .tk-track{animation-name:tkl}
 [dir=ltr] h1,[dir=ltr] .band-h h2{letter-spacing:-.01em}
+/* عنوان عربي جوه الشاشة الإنجليزي: اتجاهه من محتواه (dir=auto) بس يفضل لازق في الشمال مع باقي السطور */
+[dir=ltr] .sl-ti,[dir=ltr] #ndTi,[dir=ltr] #ndQ{text-align:left}
+[dir=rtl] .sl-ti,[dir=rtl] #ndTi,[dir=rtl] #ndQ{text-align:right}
 @keyframes tkl{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
 @media (max-aspect-ratio:1/1){
@@ -401,8 +404,8 @@ body:not(.idle) #fs,#fs:focus-visible{opacity:1}
   <div class="nd-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5V15H4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2 17h20l-1.2 2.2a1.5 1.5 0 0 1-1.3.8H4.5a1.5 1.5 0 0 1-1.3-.8z" fill="currentColor"/></svg></div>
   <div class="nd-tx">
     <p class="nd-k"><b data-en="You're needed at the laptop">مطلوب وجودك على اللابتوب</b><span id="ndAge"></span><em id="ndMore"></em></p>
-    <h3 id="ndTi"></h3>
-    <p class="nd-q" id="ndQ"></p>
+    <h3 id="ndTi" dir="auto"></h3>
+    <p class="nd-q" id="ndQ" dir="auto"></p>
   </div>
 </div>
 
@@ -799,7 +802,7 @@ function renderSlides(list, t) {
           ? '<img class="bgi" src="https://i.ytimg.com/vi/' + esc(v.id) + '/maxresdefault.jpg" alt="" referrerpolicy="no-referrer" onload="if(this.naturalWidth<200&&!this.dataset.f){this.dataset.f=1;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace(\'maxresdefault\',\'hqdefault\')}"><img class="pst" alt="" referrerpolicy="no-referrer">'
           : '<img class="bgi" src="' + esc(v.th) + '" alt="" referrerpolicy="no-referrer"><img class="pst" src="' + esc(v.th) + '" alt="" referrerpolicy="no-referrer">') +
         '<div class="sl-info"><div class="sl-ch"><svg><use href="#i-' + v.p + '"/></svg>' + (v.av ? '<img src="' + esc(v.av) + '" alt="" referrerpolicy="no-referrer">' : '') + '<span>' + esc(v.ch) + '</span></div>' +
-        '<h3 class="sl-ti">' + esc(v.ti) + '</h3>' +
+        '<h3 class="sl-ti" dir="auto">' + esc(v.ti) + '</h3>' +
         '<div class="sl-views"><b data-k="vw"></b><span>' + noun(v.views, 'view') + '</span><div class="sl-meta" data-k="meta"></div></div></div>' +
       '</div>').join('') : '<div class="empty">' + L('جارٍ تحميل الأعلى مشاهدة…', 'Loading the most viewed…') + '</div>';
     $$('.slide').forEach((el, i) => { if (list[i].p === 'yt') art(el, list[i].id); });
@@ -941,7 +944,7 @@ function renderTasks() {
   const tq = $('#tq'), ft = $('#ticker');
   tq.hidden = !list.length; ft.classList.toggle('has-tq', !!list.length);
   tq.innerHTML = list.length ? '<span class="tq-l">' + L('مهام القنوات', 'Channel tasks') + '</span>' + list.map(x =>
-    '<span class="tq-c s-' + x.st + '" title="' + esc(x.q || '') + '"><i></i><b>' + esc(x.ti || '—') + '</b><em>' + TST[x.st] + ' · ' + since(x) + '</em></span>').join('') : '';
+    '<span class="tq-c s-' + x.st + '" title="' + esc(x.q || '') + '"><i></i><b dir="auto">' + esc(x.ti || '—') + '</b><em>' + TST[x.st] + ' · ' + since(x) + '</em></span>').join('') : '';
   // الشريحة اللي مش هتظهر كاملة تستخبى بدل ما تتقطع
   if (list.length) { const b = tq.getBoundingClientRect(); $$('.tq-c', tq).forEach(c => { const r = c.getBoundingClientRect(); if (EN ? r.right > b.right + 1 : r.left < b.left - 1) c.style.display = 'none'; }); }
   // التنبيه: أقدم شات مستنيك
