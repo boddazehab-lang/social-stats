@@ -101,6 +101,34 @@ h1{font:700 2.05rem/1.1 var(--fd)}
 .note{color:var(--mu);font-size:1.1rem;opacity:.85}
 .kpis{display:flex;flex-direction:column;justify-content:center;gap:.75rem;border-inline-start:1px solid var(--ln);padding-inline-start:2rem}
 .kpis .odo{margin-top:.15rem}
+/* العدّاد الكبير: إجمالي المتابعين + الهدف التالي + احتفالات */
+.glbl{position:relative;height:1.65rem}
+.glbl .lbl,.gwin{position:absolute;top:0;inset-inline-start:0;white-space:nowrap;transition:opacity .45s,transform .6s var(--ease)}
+.gwin{opacity:0;transform:translateY(.7rem);font:700 1.25rem var(--fd);color:#ffd76e;text-shadow:0 0 1.2rem rgba(255,190,70,.45)}
+#grand.win .glbl .lbl{opacity:0;transform:translateY(-.7rem)}
+#grand.win .gwin{opacity:1;transform:none}
+.tnum{display:flex;align-items:center;justify-content:space-between;gap:1.4rem}
+.gnum{position:relative;overflow:hidden;padding:0 .3rem;margin:0 -.3rem}
+#tot{transform-origin:center}
+[dir=rtl] #tot{transform-origin:right center}[dir=ltr] #tot{transform-origin:left center}
+.sweep{position:absolute;top:-25%;bottom:-25%;left:-50%;width:38%;background:linear-gradient(100deg,transparent,rgba(255,236,170,.75),transparent);transform:skewX(-18deg);mix-blend-mode:overlay;opacity:0;pointer-events:none}
+#grand.win .sweep{animation:sweep 1.4s var(--ease) .1s}
+@keyframes sweep{0%{left:-50%;opacity:1}100%{left:125%;opacity:1}}
+#grand.punch #tot{animation:punch .8s var(--ease)}
+@keyframes punch{0%{transform:scale(1)}28%{transform:scale(1.075);filter:drop-shadow(0 0 1.6rem rgba(255,196,80,.55))}100%{transform:scale(1);filter:none}}
+.gmile{display:flex;align-items:center;gap:.8rem;flex:none}
+.gmile svg{width:4.6rem;height:4.6rem;transform:rotate(-90deg);flex:none}
+.gmile circle{fill:none;stroke-width:3.6;stroke:rgba(255,255,255,.08)}
+.gmile .gm-p{stroke:#ffb020;stroke-linecap:round;stroke-dasharray:119.4;stroke-dashoffset:119.4;transition:stroke-dashoffset 1.8s var(--ease);filter:drop-shadow(0 0 .25rem rgba(255,176,32,.6))}
+.gmile div{display:flex;flex-direction:column;line-height:1.25;white-space:nowrap}
+.gmile span{color:var(--mu);font-size:1rem}
+.gmile b{font:700 1.55rem var(--fd)}
+.gmile em{font-style:normal;color:#ffd76e;font-size:1.05rem;font-weight:600}
+.kv{position:relative}
+.kv .lbl small{display:block;font-size:.92rem;opacity:.75;margin-top:.05rem}
+.kv .odo.fast .st{transition-duration:.42s!important;transition-delay:0s!important}
+.kv .fly{color:#ffd76e;font-size:1.35rem}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:25;pointer-events:none}
 
 /* ---------- spotlight ---------- */
 .spot{background:#07080a;container-type:size}
@@ -256,6 +284,7 @@ h1{font:700 2.05rem/1.1 var(--fd)}
 .tq-c.s-need{border-color:rgba(255,176,32,.6);background:rgba(255,176,32,.13);color:#ffd590}
 .tq-c.s-need i{background:var(--warn)}
 .tq-c.s-done i{background:var(--mu);opacity:.7}
+.tq-c.s-idle{border-style:dashed}.tq-c.s-idle i{background:var(--mu);opacity:.45}
 .tq-c b{color:var(--ink);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .tq-c em{font:500 1rem var(--fd);font-style:normal;opacity:.85}
 @keyframes tqp{50%{opacity:.25}}
@@ -324,6 +353,7 @@ body:not(.idle) #fs,#fs:focus-visible{opacity:1}
 <body class="intro">
 <canvas id="bg" aria-hidden="true"></canvas>
 <canvas id="fl" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
 <div class="grain" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -362,16 +392,22 @@ body:not(.idle) #fs,#fs:focus-visible{opacity:1}
   </header>
 
   <section id="hero">
-    <div class="total card">
+    <div class="total card" id="grand">
       <div class="tmain">
-        <p class="lbl" data-en="Total subscribers &amp; followers across all platforms">إجمالي المشتركين والمتابعين على كل المنصات</p>
-        <div class="tnum"><div class="odo xl" id="tot"></div></div>
+        <div class="glbl"><p class="lbl" id="gLbl" data-en="Total followers across all channels">إجمالي المتابعين على كل القنوات</p><p class="gwin" id="gWin" aria-live="polite"></p></div>
+        <div class="tnum">
+          <div class="gnum"><div class="odo xl" id="tot"></div><i class="sweep" aria-hidden="true"></i></div>
+          <div class="gmile" id="gMile">
+            <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle class="gm-p" id="gmP" cx="22" cy="22" r="19"/></svg>
+            <div><span data-en="Next milestone">الهدف التالي</span><b id="gmT"></b><em id="gmL"></em></div>
+          </div>
+        </div>
         <div class="mix" id="mix"><i class="k-yt"></i><i class="k-fb"></i><i class="k-ig"></i><i class="k-tt"></i></div>
         <div class="legend" id="legend"></div>
         <p class="note" id="tnote"></p>
       </div>
       <div class="kpis">
-        <div><p class="lbl" data-en="YouTube views">مشاهدات يوتيوب</p><div class="odo md" id="kViews"></div></div>
+        <div class="kv"><p class="lbl" data-en="Total views &lt;small&gt;YouTube + TikTok&lt;/small&gt;">إجمالي المشاهدات <small>يوتيوب + تيك توك</small></p><div class="odo md" id="kViews"></div></div>
         <div><p class="lbl" data-en="Videos &amp; posts">الفيديوهات والمنشورات</p><div class="odo md" id="kPosts"></div></div>
         <div><p class="lbl" data-en="Channels &amp; pages">القنوات والصفحات</p><div class="odo md" id="kCh"></div></div>
       </div>
@@ -607,10 +643,14 @@ function apply(j) {
   const total = sum(P, p => p.v), views = sum(yt, c => c.views);
   const posts = sum(yt, c => c.vids) + sum(ig, o => o.posts) + sum(tt, o => o.vids);
 
-  if (prev.total != null && total > prev.total) events.unshift({ t: Date.now(), html: L('ارتفع إجمالي المتابعين إلى <b>', 'Total followers reached <b>') + fmt(total) + '</b>' });
-  prev.total = total;
+  if (prev.total != null && total > prev.total) {
+    events.unshift({ t: Date.now(), html: L('ارتفع إجمالي المتابعين إلى <b>', 'Total followers reached <b>') + fmt(total) + '</b>' });
+    folWin(P, prev.P, total, prev.total);   // احتفال كبير: متابع جديد (أو هدف اتحقق)
+  }
+  prev.total = total; prev.P = P.map(p => p.v);
   odo($('#tot'), total);
-  odo($('#kViews'), views);
+  mile(total);
+  setViews(views + sum(tt, o => o.views || 0));   // المشاهدات: يوتيوب + تيك توك (عمرها كله)، بتعدّ لفوق خطوة خطوة
   odo($('#kPosts'), posts);
   odo($('#kCh'), yt.length + oth.length);
   const mx = $$('#mix i');
@@ -915,15 +955,143 @@ async function poll() {
   setTimeout(poll, POLL);
 }
 
+/* ---------- العدّاد الكبير + الاحتفالات ----------
+   بحث: العدّادات المباشرة (LiveCounts/Social Blade) بتعرض الهدف الجاي؛ التنبيهات أقل من 3 ث وبهوية القناة؛
+   ومبدأ الـ game juice: الاحتفال يتدرّج (مكسب صغير = احتفال صغير، مكسب كبير = احتفال كبير) علشان ما يبقاش دوشة.
+   - كل زيادة مشاهدات: العدّاد يعدّ لفوق خطوة خطوة (1 أو 10)، وكل خطوة «مكسب»: شرارات + «+10» + نبضة نور.
+   - متابع جديد / عدّينا كل 1,000 مشاهدة: احتفال كبير (كونفيتي بألوان المنصات + لمعة على الرقم + موجة + جملة دهبي + صوت على أجهزة عبدالله).
+   - وصلنا الهدف التالي للمتابعين: أكبر احتفال. */
+function mileStep(n) { return n < 1000 ? 100 : n < 20000 ? 1000 : n < 100000 ? 5000 : 10000; }
+function mile(total) {
+  const st = mileStep(total), next = (Math.floor(total / st) + 1) * st, p = (total - (next - st)) / st;
+  $('#gmT').textContent = fmt(next);
+  $('#gmL').textContent = L('متبقٍ ' + fmt(next - total), fmt(next - total) + ' to go');
+  $('#gmP').style.strokeDashoffset = (119.4 * (1 - Math.max(.02, p))).toFixed(1);
+}
+const fxc = $('#fx'), fx = fxc.getContext('2d');
+let FXP = [], fxRun = false;
+function fxSize() { const k = Math.min(1, 1600 / innerWidth); fxc.width = Math.round(innerWidth * k); fxc.height = Math.round(innerHeight * k); }
+fxSize(); addEventListener('resize', fxSize);
+const GOLD = [255, 200, 90], WHITE = [255, 250, 235];
+const noMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function burst(el, n, big) {
+  if (!el || noMotion()) return;
+  const r = el.getBoundingClientRect(), k = fxc.width / innerWidth, cx = (r.left + r.width / 2) * k, cy = (r.top + r.height / 2) * k;
+  const cols = big ? [PC.yt, PC.fb, PC.ig, PC.tt, GOLD, WHITE] : [GOLD, WHITE];
+  const u = innerHeight / 1080;   // نفس الحجم على كل الشاشات
+  for (let i = 0; i < n; i++) {
+    const a = big ? -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.6 : Math.random() * Math.PI * 2;
+    // الشرارات الصغيرة بتطلع من حواف الرقم لبرّه (ما تغطيش الأرقام)
+    const ex = big ? (Math.random() - .5) * r.width * .7 : Math.cos(a) * r.width * .5, ey = big ? (Math.random() - .5) * r.height * .4 : Math.sin(a) * r.height * .55;
+    const sp = (big ? 7 + Math.random() * 10 : 2.6 + Math.random() * 2.4) * k * 1.3 * u;
+    FXP.push({ x: cx + ex * k, y: cy + ey * k,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: (big ? .26 : .01) * k * u, life: 0, max: big ? 120 + Math.random() * 70 : 26 + Math.random() * 14,
+      c: cols[i % cols.length], s: (big ? 5 + Math.random() * 7 : 1.3 + Math.random() * 1.6) * k * 1.3 * u, rot: Math.random() * 6.28, vr: (Math.random() - .5) * .35, big });
+  }
+  if (!fxRun) { fxRun = true; requestAnimationFrame(fxLoop); }
+}
+function fxLoop() {
+  fx.clearRect(0, 0, fxc.width, fxc.height);
+  FXP = FXP.filter(p => p.life < p.max);
+  FXP.forEach(p => {
+    p.life++; p.vy += p.g; p.vx *= p.big ? .985 : .95; p.vy *= p.big ? .985 : .95; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+    const a = Math.min(1, (p.max - p.life) / (p.big ? 40 : 14));
+    fx.globalAlpha = Math.max(0, a);
+    if (p.big) {   // قصاصة كونفيتي بتلف
+      fx.save(); fx.translate(p.x, p.y); fx.rotate(p.rot); fx.scale(1, Math.abs(Math.cos(p.rot * 1.7)) * .8 + .2);
+      fx.fillStyle = rgba(p.c, 1); fx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); fx.restore();
+    } else {       // شرارة منوّرة
+      const gr = fx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.s * 2);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, rgba(p.c, .85)); gr.addColorStop(1, rgba(p.c, 0));
+      fx.fillStyle = gr; fx.beginPath(); fx.arc(p.x, p.y, p.s * 2, 0, 6.29); fx.fill();
+    }
+  });
+  fx.globalAlpha = 1;
+  if (FXP.length) requestAnimationFrame(fxLoop); else { fxRun = false; fx.clearRect(0, 0, fxc.width, fxc.height); }
+}
+function flyText(el, txt) {
+  const f = document.createElement('span'); f.className = 'fly'; f.textContent = txt;
+  (el.parentElement || el).appendChild(f); setTimeout(() => f.remove(), 2700);
+}
+// مكسب صغير (كل خطوة مشاهدات)
+function smallWin(el, txt) {
+  flyText(el, txt); burst(el, 12, false);
+  if (typeof pulseAt === 'function') { pulseAt(el, GOLD); if (pulses.length) pulses[pulses.length - 1].s = .4; }
+}
+// مكسب كبير: بنحط في طابور علشان الاحتفالات ما تركبش على بعض (واحد كل ~4 ث)
+let winQ = [], winBusy = false;
+function bigWin(txt, level) { winQ.push({ txt, level: level || 1 }); if (!winBusy) nextWin(); }
+function nextWin() {
+  const w = winQ.shift(); if (!w) { winBusy = false; return; }
+  winBusy = true;
+  const g = $('#grand'), tot = $('#tot');
+  $('#gWin').textContent = w.txt;
+  g.classList.remove('win', 'punch'); void g.offsetWidth; g.classList.add('win', 'punch');
+  burst(tot, w.level > 1 ? 180 : 110, true);
+  if (w.level > 1) setTimeout(() => burst(tot, 120, true), 450);
+  if (typeof pulseAt === 'function') { pulseAt(tot, GOLD); if (pulses.length) pulses[pulses.length - 1].s = w.level > 1 ? 1.8 : 1.3; }
+  winChime(w.level);
+  setTimeout(() => g.classList.remove('punch'), 900);
+  setTimeout(() => { g.classList.remove('win'); setTimeout(nextWin, 700); }, w.level > 1 ? 5200 : 3400);
+}
+function folWin(P, prevP, total, prevTotal) {
+  const st = mileStep(prevTotal), crossed = Math.floor(total / st) > Math.floor(prevTotal / st);
+  if (crossed) { bigWin(L('🏆 وصلنا ' + fmt(Math.floor(total / st) * st) + ' متابع!', '🏆 We reached ' + fmt(Math.floor(total / st) * st) + ' followers!'), 2); return; }
+  const up = prevP ? P.map((p, i) => ({ p, d: p.v - (prevP[i] || 0) })).filter(x => x.d > 0) : [];
+  const d = total - prevTotal;
+  if (up.length === 1) bigWin(d === 1 ? L('🎉 متابع جديد على ' + up[0].p.n + '!', '🎉 New follower on ' + up[0].p.n + '!') : L('🎉 +' + fmt(d) + ' متابع جديد على ' + up[0].p.n + '!', '🎉 +' + fmt(d) + ' new followers on ' + up[0].p.n + '!'));
+  else bigWin(L('🎉 +' + fmt(d) + ' متابع جديد!', '🎉 +' + fmt(d) + ' new followers!'));
+}
+// صوت المكسب (على أجهزة عبدالله بس): نغمة طالعة لفوق، وأطول للهدف الكبير
+function winChime(level) {
+  if (!OWN) return;
+  try {
+    unlockAudio(); if (!actx || actx.state !== 'running') return;
+    const t0 = actx.currentTime, notes = level > 1 ? [523, 659, 784, 1047, 1319] : [659, 880, 1175];
+    notes.forEach((f, i) => {
+      const o = actx.createOscillator(), gn = actx.createGain(), d = i * .11;
+      o.type = 'triangle'; o.frequency.value = f;
+      gn.gain.setValueAtTime(0, t0 + d); gn.gain.linearRampToValueAtTime(.16, t0 + d + .02); gn.gain.exponentialRampToValueAtTime(.001, t0 + d + .7);
+      o.connect(gn).connect(actx.destination); o.start(t0 + d); o.stop(t0 + d + .75);
+    });
+  } catch (e) {}
+}
+// المشاهدات: بتعدّ لفوق للقيمة الجديدة خطوة خطوة (1 أو 10…)، أقصى ~24 خطوة لكل تحديث
+let vShown = null, vTarget = null, vTimer = 0;
+function setViews(v) {
+  const el = $('#kViews');
+  if (vShown == null || v <= vShown || v - vShown > 20000) { clearTimeout(vTimer); vTimer = 0; vShown = vTarget = v; odo(el, v); return; }
+  vTarget = v; if (!vTimer) stepViews();
+}
+function stepViews() {
+  const el = $('#kViews'), left = vTarget - vShown;
+  if (left <= 0) { vTimer = 0; el.classList.remove('fast'); return; }
+  const nice = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
+  const step = left <= 25 ? 1 : nice.find(s => s >= Math.max(10, left / 24)) || 1000;
+  const before = vShown; vShown = Math.min(vTarget, vShown + step);
+  el.classList.add('fast'); odo(el, vShown);
+  smallWin(el, '+' + fmt(vShown - before));
+  if (Math.floor(vShown / 1000) > Math.floor(before / 1000)) bigWin(L('🎉 عدّينا ' + fmt(Math.floor(vShown / 1000) * 1000) + ' مشاهدة!', '🎉 We passed ' + fmt(Math.floor(vShown / 1000) * 1000) + ' views!'));
+  vTimer = setTimeout(stepViews, step === 1 ? 950 : 750);
+}
+
 /* ---------- مهام القنوات + تنبيه «مطلوب وجودك» (أجهزة عبدالله بس) ----------
    الـ hook على اللاب بيبعت حالة شاتات Claude الخاصة بالقنوات للـ Apps Script. الشاشة بتقراها بالمفتاح كل 10 ث.
    تشغيل الوضع ده على جهاز: افتح اللينك مرة واحدة وفي آخره #k=المفتاح (بيتحفظ على الجهاز ويتشال من اللينك). */
 const TAPI = API.replace('?s=1', '?s=tasks');
 let OWN = ''; try { OWN = localStorage.getItem('ownKey') || ''; } catch (e) {}
-{
-  const mk = location.hash.match(/[#&]k=([A-Za-z0-9]{6,40})/);
-  if (mk) { OWN = mk[1]; try { localStorage.setItem('ownKey', OWN); } catch (e) {} history.replaceState(null, '', location.pathname + location.search); }
+// المفتاح بييجي من #k=… (أو ?k=…). لو اللينك اتلصق في صفحة مفتوحة أصلًا المتصفح مش بيعمل reload،
+// فبنسمع hashchange كمان ونبدأ نقرا المهام على طول.
+function takeKey() {
+  const mk = (location.hash + '&' + location.search).match(/[#&?]k=([A-Za-z0-9]{6,40})/);
+  if (!mk) return false;
+  const was = OWN; OWN = mk[1];
+  try { localStorage.setItem('ownKey', OWN); } catch (e) {}
+  history.replaceState(null, '', location.pathname + location.search.replace(/([?&])k=[^&]*&?/, '$1').replace(/[?&]$/, ''));
+  return OWN !== was;
 }
+takeKey();
+addEventListener('hashchange', () => { if (takeKey()) { renderTasks(); pollTasks(); } });
 let TK = [], tkSkew = 0, ndSeen = new Set(), ndHide = '', ndChimeAt = 0;
 const TST = { need: L('بانتظارك', 'Needs you'), run: L('قيد التنفيذ', 'Running'), done: L('اكتملت', 'Done') };
 function dur(ms) {
@@ -950,10 +1118,11 @@ function renderTasks() {
   const now = Date.now() - tkSkew, ord = { need: 0, run: 1, done: 2 };
   const list = TK.filter(x => x.st !== 'done' || now - x.t < 2 * 3600e3)
     .sort((a, b) => ord[a.st] - ord[b.st] || (a.st === 'need' ? a.since - b.since : b.t - a.t));
-  const tq = $('#tq'), ft = $('#ticker');
-  tq.hidden = !list.length; ft.classList.toggle('has-tq', !!list.length);
-  tq.innerHTML = list.length ? '<span class="tq-l">' + L('مهام القنوات', 'Channel tasks') + '</span>' + list.map(x =>
-    '<span class="tq-c s-' + x.st + '" title="' + esc(x.q || '') + '"><i></i><b dir="auto">' + esc(x.ti || '—') + '</b><em>' + TST[x.st] + ' · ' + since(x) + '</em></span>').join('') : '';
+  const tq = $('#tq'), ft = $('#ticker'), on = !!OWN;   // على أجهزة عبدالله الشريط ظاهر دايمًا (حتى لو مفيش مهام)
+  tq.hidden = !on; ft.classList.toggle('has-tq', on);
+  tq.innerHTML = !on ? '' : '<span class="tq-l">' + L('مهام القنوات', 'Channel tasks') + '</span>' + (list.length ? list.map(x =>
+    '<span class="tq-c s-' + x.st + '" title="' + esc(x.q || '') + '"><i></i><b dir="auto">' + esc(x.ti || '—') + '</b><em>' + TST[x.st] + ' · ' + since(x) + '</em></span>').join('')
+    : '<span class="tq-c s-idle"><i></i><em>' + L('لا توجد مهام شغالة الآن', 'No tasks running now') + '</em></span>');
   // الشريحة اللي مش هتظهر كاملة تستخبى بدل ما تتقطع
   if (list.length) { const b = tq.getBoundingClientRect(); $$('.tq-c', tq).forEach(c => { const r = c.getBoundingClientRect(); if (EN ? r.right > b.right + 1 : r.left < b.left - 1) c.style.display = 'none'; }); }
   // التنبيه: أقدم شات مستنيك
@@ -1233,7 +1402,14 @@ setTimeout(() => document.body.classList.remove('intro'), 3000);
 try { const c = JSON.parse(localStorage.getItem('soc1') || 'null'); if (c && c.ok) { D = c; apply(c); } } catch (e) {}
 tick(); setTimeout(() => { tick(); setInterval(tick, 1000); }, 1000 - Date.now() % 1000);
 poll();
+if (OWN) renderTasks();
 pollTasks();
+// ?demo: عرض تجريبي للاحتفالات بس (للتسجيل والمعاينة)؛ الأرقام اللي بتزيد فيه مش حقيقية
+if (/[?&]demo/.test(location.search)) {
+  setTimeout(() => { if (vShown != null) setViews(vShown + 37); }, 9000);
+  setTimeout(() => { const t = $('#tot'); odo(t, (prev.total || 0) + 1); mile((prev.total || 0) + 1); bigWin(L('🎉 متابع جديد على إنستجرام!', '🎉 New follower on Instagram!')); }, 21000);
+  setTimeout(() => bigWin(L('🏆 وصلنا ' + fmt(Math.ceil(((prev.total || 0) + 1) / 1000) * 1000) + ' متابع!', '🏆 We reached ' + fmt(Math.ceil(((prev.total || 0) + 1) / 1000) * 1000) + ' followers!'), 2), 27500);
+}
 }
 </script>
 </body>
