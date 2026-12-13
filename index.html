@@ -103,6 +103,8 @@ h1{font:700 2.05rem/1.1 var(--fd)}
 .kpis .odo{margin-top:.15rem}
 /* العدّاد الكبير: إجمالي المتابعين + الهدف التالي + احتفالات */
 .glbl{position:relative;height:1.65rem}
+.glive{display:inline-flex;align-items:center;gap:.35rem;margin-inline-start:.5rem;padding:.05rem .6rem;border-radius:99rem;background:rgba(65,220,138,.12);color:var(--ok);font:600 .92rem var(--fd);font-style:normal;vertical-align:.08rem}
+.glive::before{content:'';width:.48rem;height:.48rem;border-radius:50%;background:currentColor;animation:tqp 1.4s ease-in-out infinite}
 .glbl .lbl,.gwin{position:absolute;top:0;inset-inline-start:0;white-space:nowrap;transition:opacity .45s,transform .6s var(--ease)}
 .gwin{opacity:0;transform:translateY(.7rem);font:700 1.25rem var(--fd);color:#ffd76e;text-shadow:0 0 1.2rem rgba(255,190,70,.45)}
 #grand.win .glbl .lbl{opacity:0;transform:translateY(-.7rem)}
@@ -396,7 +398,7 @@ body:not(.idle) #fs,#fs:focus-visible{opacity:1}
   <section id="hero">
     <div class="total card" id="grand">
       <div class="tmain">
-        <div class="glbl"><p class="lbl" id="gLbl" data-en="Total views across all channels">إجمالي المشاهدات على كل القنوات</p><p class="gwin" id="gWin" aria-live="polite"></p></div>
+        <div class="glbl"><p class="lbl" id="gLbl" data-en="Total views across all channels &lt;i class=&quot;glive&quot;&gt;LIVE&lt;/i&gt;">إجمالي المشاهدات على كل القنوات <i class="glive">لحظي</i></p><p class="gwin" id="gWin" aria-live="polite"></p></div>
         <div class="tnum">
           <div class="gnum"><div class="odo xl" id="tot"></div><i class="sweep" aria-hidden="true"></i></div>
           <div class="gmile" id="gMile">
@@ -662,7 +664,9 @@ function apply(j) {
     { k: 'tt', n: P[3].n, v: sum(tt, o => o.views || 0) }
   ];
   const allViews = sum(VP, p => p.v);
-  setViews(allViews, !liveSeen);   // بتعدّ لفوق خطوة خطوة، وكل خطوة «مكسب» (والحلقة بتمشي معاها)
+  // سرعة المشاهدات الحقيقية (يوتيوب، آخر ~24 ساعة) علشان الرقم يعدّ لحظيًا بين التحديثات
+  const rate = yt.reduce((s, c) => { const d = delta(c, t); return s + (d && d.views > 0 ? d.views / (d.mins * 60) : 0); }, 0);
+  feedViews(allViews, rate, t, !liveSeen);   // بيعدّ لفوق خطوة خطوة، وكل خطوة «مكسب» (والحلقة بتمشي معاها)
   odo($('#kPosts'), posts);
   odo($('#kCh'), yt.length + oth.length);
   // شريط وأسماء توزيع المشاهدات على المنصات (أرقام مختصرة علشان الأربعة يكفّوا في سطر)
@@ -1079,6 +1083,23 @@ function setViews(v, quiet) {
   if (quiet || vShown == null || v <= vShown || v - vShown > 20000) { clearTimeout(vTimer); vTimer = 0; vShown = vTarget = v; odo(el, v); mile(v); return; }
   vTarget = v; if (!vTimer) stepViews();
 }
+// العدّ اللحظي (زي LiveCounts): بين تحديثات المنصات الرقم بيزيد بسرعة المشاهدات الحقيقية،
+// ولما رقم حقيقي جديد ييجي: لو أكبر نعدّ له، لو أقل بشوية (التقدير سبق) نستنى لحد ما يلحق (الرقم ما يرجعش لورا)،
+// ولو أقل بكتير (نافذة فيسبوك/إنستجرام الـ 28 يوم اتحركت) نصحّحه بهدوء.
+let realV = null, realAt = 0, vRate = 0;
+function feedViews(v, rate, at, quiet) {
+  vRate = Math.max(0, Math.min(rate || 0, 50));
+  realV = v; realAt = at || Date.now();
+  if (quiet || vShown == null) { setViews(v, true); return; }
+  if (v >= vShown) setViews(v);
+  else if (vShown - v > 300) setViews(v, true);
+}
+setInterval(() => {
+  if (realV == null || !vRate || vTimer) return;
+  const age = Math.min(Date.now() - realAt, 2 * 3600e3);   // من غير تحديث ساعتين: نوقف التقدير
+  const est = Math.floor(realV + vRate * Math.max(0, age) / 1000);
+  if (est > Math.max(vShown || 0, vTarget || 0)) setViews(est);
+}, 1000);
 function stepViews() {
   const el = $('#tot'), left = vTarget - vShown;
   if (left <= 0) { vTimer = 0; el.classList.remove('fast'); mile(vShown); return; }
