@@ -647,7 +647,8 @@ function apply(j) {
   const total = sum(P, p => p.v), views = sum(yt, c => c.views);
   const posts = sum(yt, c => c.vids) + sum(ig, o => o.posts) + sum(tt, o => o.vids);
 
-  if (prev.total != null && total > prev.total) {
+  // الاحتفال على اللي بيحصل دلوقتي بس: أول بيانات حية بعد فتح الصفحة بتتقارن بنسخة قديمة محفوظة، فمن غير احتفال
+  if (prev.total != null && total > prev.total && liveSeen) {
     events.unshift({ t: Date.now(), html: L('ارتفع إجمالي المتابعين إلى <b>', 'Total followers reached <b>') + fmt(total) + '</b>' });
     folWin(P, prev.P, total, prev.total);   // احتفال كبير: متابع جديد (أو هدف اتحقق)
   }
@@ -661,7 +662,7 @@ function apply(j) {
     { k: 'tt', n: P[3].n, v: sum(tt, o => o.views || 0) }
   ];
   const allViews = sum(VP, p => p.v);
-  setViews(allViews);   // بتعدّ لفوق خطوة خطوة، وكل خطوة «مكسب» (والحلقة بتمشي معاها)
+  setViews(allViews, !liveSeen);   // بتعدّ لفوق خطوة خطوة، وكل خطوة «مكسب» (والحلقة بتمشي معاها)
   odo($('#kPosts'), posts);
   odo($('#kCh'), yt.length + oth.length);
   // شريط وأسماء توزيع المشاهدات على المنصات (أرقام مختصرة علشان الأربعة يكفّوا في سطر)
@@ -959,6 +960,7 @@ async function poll() {
     try { localStorage.setItem('soc1', JSON.stringify(j)); } catch (e) {}
     srvLang(j.lang === 'en' ? 'en' : 'ar');
     apply(j);
+    liveSeen = true;
     // نبضة خفيفة من «مباشر» مع كل تحديث بيانات
     if (typeof pulseAt === 'function') { pulseAt($('#live'), PC.ok); if (pulses.length) pulses[pulses.length - 1].s = .45; }
   } catch (e) {
@@ -1071,10 +1073,10 @@ function winChime(level) {
   } catch (e) {}
 }
 // المشاهدات (الرقم الكبير): بتعدّ لفوق للقيمة الجديدة خطوة خطوة (1 أو 10…)، أقصى ~24 خطوة لكل تحديث
-let vShown = null, vTarget = null, vTimer = 0;
-function setViews(v) {
+let vShown = null, vTarget = null, vTimer = 0, liveSeen = false;
+function setViews(v, quiet) {
   const el = $('#tot');
-  if (vShown == null || v <= vShown || v - vShown > 20000) { clearTimeout(vTimer); vTimer = 0; vShown = vTarget = v; odo(el, v); mile(v); return; }
+  if (quiet || vShown == null || v <= vShown || v - vShown > 20000) { clearTimeout(vTimer); vTimer = 0; vShown = vTarget = v; odo(el, v); mile(v); return; }
   vTarget = v; if (!vTimer) stepViews();
 }
 function stepViews() {
