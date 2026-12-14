@@ -667,11 +667,14 @@ function apply(j) {
     { k: 'tt', n: P[3].n, v: sum(tt, o => o.views || 0) }
   ];
   const allViews = sum(VP, p => p.v);
-  // سرعة المشاهدات الحقيقية (يوتيوب، آخر ~24 ساعة) علشان الرقم يعدّ لحظيًا بين التحديثات
-  // + سرعة فيسبوك وإنستجرام (متوسط آخر 7 أيام) وتيك توك (آخر ~24 ساعة) من السيرفر: كل المنصات مع بعض
-  const rate = yt.reduce((s, c) => { const d = delta(c, t); return s + (d && d.views > 0 ? d.views / (d.mins * 60) : 0); }, 0)
-    + sum(lFb, x => x.pace || 0) + sum(lIg, x => x.pace || 0) + ((life && life.ttPace) || 0);
-  feedViews(allViews, rate, t, !liveSeen);   // بيعدّ لفوق خطوة خطوة، وكل خطوة «مكسب» (والحلقة بتمشي معاها)
+  // العدّ اللحظي: كل مصدر (قناة يوتيوب، صفحة فيسبوك، حساب إنستجرام، تيك توك) ليه رقمه الحقيقي + وقت آخر مرة
+  // الرقم ده اتغيّر فعلًا + سرعة مشاهداته الحقيقية. الرقم الكبير = مجموع (الرقم + السرعة × الوقت من ساعتها).
+  const anc = {}, src = yt.map(c => ytSrc(c, t));
+  if (lFb.length) lFb.forEach(x => src.push(anchor(anc, 'fb:' + x.id, x.v, x.pace, x.c, t))); else src.push({ v: VP[1].v, at: t, r: 0 });
+  if (lIg.length) lIg.forEach(x => src.push(anchor(anc, 'ig:' + x.id, x.v, x.pace, x.c, t))); else src.push({ v: VP[2].v, at: t, r: 0 });
+  src.push(anchor(anc, 'tt', VP[3].v, life && life.ttPace, life && life.ttC, t));
+  ANC = anc; try { localStorage.setItem('vAnc', JSON.stringify(anc)); } catch (e) {}
+  feedViews(src, !liveSeen);   // بيعدّ لفوق خطوة خطوة، وكل خطوة «مكسب» (والحلقة بتمشي معاها)
   odo($('#kPosts'), posts);
   odo($('#kCh'), yt.length + oth.length);
   // شريط وأسماء توزيع المشاهدات على المنصات (أرقام مختصرة علشان الأربعة يكفّوا في سطر)
@@ -1088,22 +1091,62 @@ function setViews(v, quiet) {
   if (quiet || vShown == null || v <= vShown || v - vShown > 20000) { clearTimeout(vTimer); vTimer = 0; vShown = vTarget = v; odo(el, v); mile(v); return; }
   vTarget = v; if (!vTimer) stepViews();
 }
-// العدّ اللحظي (زي LiveCounts): بين تحديثات المنصات الرقم بيزيد بسرعة المشاهدات الحقيقية،
-// ولما رقم حقيقي جديد ييجي: لو أكبر نعدّ له، لو أقل بشوية (التقدير سبق) نستنى لحد ما يلحق (الرقم ما يرجعش لورا)،
-// ولو أقل بكتير (نافذة فيسبوك/إنستجرام الـ 28 يوم اتحركت) نصحّحه بهدوء.
-let realV = null, realAt = 0, vRate = 0;
-function feedViews(v, rate, at, quiet) {
-  vRate = Math.max(0, Math.min(rate || 0, 50));
-  realV = v; realAt = at || Date.now();
-  if (quiet || vShown == null) { setViews(v, true); return; }
-  if (v >= vShown) setViews(v);
-  else if (vShown - v > 300) setViews(v, true);
+// العدّ اللحظي (زي LiveCounts): المنصات مش بتدي المشاهدات لحظة بلحظة (رقم يوتيوب العام بيتحدّث ~مرتين في اليوم وبقفزات
+// مش منتظمة، فيسبوك وإنستجرام كل كام ساعة)، فبين التحديثات كل مصدر بيزيد بسرعته الحقيقية من آخر مرة رقمه اتغيّر فعلًا.
+// (قبل 13/12: البداية كانت بتتصفّر مع كل رد من السيرفر حتى لو الرقم ما اتغيّرش، فالعدّاد كان بيقف بعد أقل من دقيقة.)
+let ANC = {}; try { ANC = JSON.parse(localStorage.getItem('vAnc') || '{}') || {}; } catch (e) {}
+// التقدير بيمشي بـ 85% من السرعة الحقيقية (تقدير متحفّظ): لما الرقم الحقيقي ييجي غالبًا بيبقى أعلى، فالعدّاد يعدّ له ويحتفل
+// بدل ما يبطّأ يستنى. وكده الرقم المعروض عمره ما بيسبق المشاهدات الحقيقية بكتير.
+const VK = .85;
+// فيسبوك/إنستجرام/تيك توك: وقت آخر تغيير من السيرفر (c) لو موجود، وإلا أول مرة الجهاز ده شاف الرقم (محفوظ، فالـ refresh ما يرجّعوش)
+function anchor(anc, key, v, r, c, t) {
+  const old = ANC[key];
+  const a = c ? { v, at: c } : old && old.v === v ? old : { v, at: t };
+  anc[key] = a;
+  return { v, at: Math.min(a.at, t), r: r > 0 ? r * VK : 0, cap: 30 * 3600 };
 }
+// يوتيوب: من سجل الـ 49 ساعة (نقطة كل 15 د). الوقت = أول مرة القناة وصلت لرقمها الحالي، والسرعة = من أول قفزة لآخر قفزة
+// (يوتيوب أحيانًا بيرد من سيرفر أقدم: +212 ثم −212 ثم +212، فبنمشي على أعلى رقم اتشاف)
+function ytSrc(c, t) {
+  const H = (c.hist || []).filter(p => p[2] > 0);
+  const top = H.reduce((m, p) => Math.max(m, p[2]), 0), v = Math.max(c.views || 0, top);
+  const hit = H.find(p => p[2] >= v);
+  let mx = H.length ? H[0][2] : 0; const J = [];
+  for (const p of H) if (p[2] > mx) { J.push(p); mx = p[2]; }
+  let r = 0;
+  if (J.length >= 2 && J[J.length - 1][0] - J[0][0] >= 360) r = (J[J.length - 1][2] - J[0][2]) / ((J[J.length - 1][0] - J[0][0]) * 60);
+  else { const d = delta(c, t); r = d && d.views > 0 ? d.views / (d.mins * 60) : 0; }
+  return { v, at: hit && v <= top ? Math.min(hit[0] * 60000, t) : t, r: Math.min(r, 20) * VK, cap: 15 * 3600 };
+}
+let vSrc = null, vAcc = 0;
+const ageOf = (x, now) => Math.max(0, (now - x.at) / 1000);
+function estNow() { const now = Date.now(); return vSrc.reduce((s, x) => s + x.v + x.r * Math.min(ageOf(x, now), x.cap), 0); }
+function rateNow() { const now = Date.now(); return vSrc.reduce((s, x) => s + (ageOf(x, now) < x.cap ? x.r : 0), 0); }
+function feedViews(src, quiet) {
+  vSrc = src;
+  const E = Math.floor(estNow());
+  if (quiet || vShown == null) {
+    // بعد refresh: لو الرقم المعروض قبلها كان سابق التقدير بشوية، نكمّل منه (الرقم ما يرجعش لورا مع الـ refresh)
+    let k = null; try { k = JSON.parse(localStorage.getItem('vShow') || 'null'); } catch (e) {}
+    const keep = k && Date.now() - k.t < 3600e3 && k.v > E && k.v - E < 5000;
+    setViews(keep ? Math.max(k.v, vShown || 0) : Math.max(E, vShown != null && vShown - E < 5000 ? vShown : 0), true); return;
+  }
+  const D = Math.max(vShown, vTarget || 0);
+  if (E > D) setViews(E);                                                      // رقم حقيقي جديد أعلى: نعدّ له
+  else if (D - E > 5000) setViews(E, true);                                    // مصدر اتشال (زي ربط Meta وقع): تصحيح بهدوء
+}
+// كل ثانية: الرقم بيمشي مع التقدير. لو رقم حقيقي جه أقل من التقدير (الرقم المعروض سابق)، ما يرجعش لورا ولا يقف:
+// بيبطّأ (لحد نص السرعة) لحد ما التقدير يلحقه. بيقف بس لو مفيش ولا مصدر بيتحدّث.
+let vSaved = 0;
 setInterval(() => {
-  if (realV == null || !vRate || vTimer) return;
-  const age = Math.min(Date.now() - realAt, 2 * 3600e3);   // من غير تحديث ساعتين: نوقف التقدير
-  const est = Math.floor(realV + vRate * Math.max(0, age) / 1000);
-  if (est > Math.max(vShown || 0, vTarget || 0)) setViews(est);
+  if (vShown != null && Date.now() - vSaved > 10000 && !/[?&]demo/.test(location.search)) { vSaved = Date.now(); try { localStorage.setItem('vShow', JSON.stringify({ v: vShown, t: vSaved })); } catch (e) {} }
+  if (!vSrc || vTimer || vShown == null) return;
+  const E = estNow(), D = Math.max(vShown, vTarget || 0), R = rateNow();
+  if (E >= D + 1) { vAcc = 0; setViews(Math.floor(E)); return; }
+  const g = D - E;
+  if (g <= .5 || !R) return;
+  vAcc += R * Math.max(.5, 1 - g / Math.max(60, R * 900));
+  if (vAcc >= 1) { vAcc -= 1; setViews(D + 1); }
 }, 1000);
 function stepViews() {
   const el = $('#tot'), left = vTarget - vShown;
