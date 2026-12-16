@@ -659,7 +659,8 @@ function apply(j) {
   // الرقم الكبير = كل المشاهدات على كل القنوات: يوتيوب وتيك توك (عمرها كله) + فيسبوك وإنستجرام تراكمي
   // (مجموع المشاهدات اليومية من Meta لكل الأيام المتاحة — j.life من الـ Apps Script؛ لو مش موجود: آخر 28 يوم)
   const life = j.life && ((j.life.fb || []).length || (j.life.ig || []).length) ? j.life : null;
-  const lFb = life ? (life.fb || []).filter(x => shown({ p: 'fb', n: x.n })) : [], lIg = life ? (life.ig || []).filter(x => shown({ p: 'ig', h: '@' + x.h })) : [];
+  const kept = lifeKeep(life);   // فيسبوك وإنستجرام تراكمي: كل حساب بأعلى رقم اتشاف (ما ينزلش أبدًا)
+  const lFb = kept.fb.filter(x => shown({ p: 'fb', n: x.n })), lIg = kept.ig.filter(x => shown({ p: 'ig', h: '@' + x.h }));
   const VP = [
     { k: 'yt', n: P[0].n, v: views },
     { k: 'fb', n: P[1].n, v: lFb.length ? sum(lFb, x => x.v) : sum(fb, o => o.v28 || 0) },
@@ -687,7 +688,7 @@ function apply(j) {
   const man = oth.filter(o => !o.live).map(o => o.p === 'tt' ? PN.tt : o.h);
   const sep = L('، ', ', ');
   $('#tnote').textContent = L('مباشر: ', 'Live: ') + liveP.join(sep) + (man.length ? L(' · قراءة يدوية (', ' · Manual reading (') + shortDate.format(new Date(MANUAL.at)) + '): ' + man.join(sep) : '') +
-    (life ? L(' · فيسبوك وإنستجرام تراكمي من Meta', ' · FB & IG cumulative') : L(' · فيسبوك وإنستجرام: آخر 28 يومًا', ' · FB & IG: last 28 days'));
+    (lFb.length || lIg.length ? L(' · فيسبوك وإنستجرام تراكمي من Meta', ' · FB & IG cumulative') : L(' · فيسبوك وإنستجرام: آخر 28 يومًا', ' · FB & IG: last 28 days'));
 
   $('#ytSum').innerHTML = '<b>' + yt.length + '</b> ' + L('قنوات', yt.length === 1 ? 'channel' : 'channels') + ' · <b>' + fmt(P[0].v) + '</b> ' + noun(P[0].v, 'sub') + ' · <b>' + fmt(views) + '</b> ' + noun(views, 'view');
   if ($('#othSum')) $('#othSum').innerHTML = '<b>' + oth.length + '</b> حسابات · <b>' + fmt(P[1].v + P[2].v + P[3].v) + '</b> ' + noun(P[1].v + P[2].v + P[3].v, 'fol');
@@ -1095,6 +1096,19 @@ function setViews(v, quiet) {
 // مش منتظمة، فيسبوك وإنستجرام كل كام ساعة)، فبين التحديثات كل مصدر بيزيد بسرعته الحقيقية من آخر مرة رقمه اتغيّر فعلًا.
 // (قبل 13/12: البداية كانت بتتصفّر مع كل رد من السيرفر حتى لو الرقم ما اتغيّرش، فالعدّاد كان بيقف بعد أقل من دقيقة.)
 let ANC = {}; try { ANC = JSON.parse(localStorage.getItem('vAnc') || '{}') || {}; } catch (e) {}
+// (16/12) مشاهدات فيسبوك وإنستجرام تراكمية، فالشاشة ما تقبلش نزولها: كل حساب بأعلى رقم الجهاز شافه (محفوظ في lifeHi)،
+// والحساب اللي ما رجعش في رد السيرفر بيفضل بآخر رقم سليم بدل ما يختفي من الإجمالي. (السيرفر كمان بقى ما ينزلش من نفس اليوم.)
+// يوتيوب وتيك توك بس ممكن ينزلوا فعلًا (لما المنصة تشيل مشاهدات وهمية)، ودول بيتقبلوا زي ما هم.
+let LHI = {}; try { LHI = JSON.parse(localStorage.getItem('lifeHi') || '{}') || {}; } catch (e) {}
+function lifeKeep(life) {
+  if (life) {
+    const put = (p, x) => { if (!x || x.id == null || !(x.v >= 0)) return; const k = p + ':' + x.id, o = LHI[k]; LHI[k] = Object.assign({}, x, { v: Math.max(x.v, o && o.v || 0) }); };
+    (life.fb || []).forEach(x => put('fb', x)); (life.ig || []).forEach(x => put('ig', x));
+    try { localStorage.setItem('lifeHi', JSON.stringify(LHI)); } catch (e) {}
+  }
+  const of = p => Object.keys(LHI).filter(k => k.startsWith(p + ':')).map(k => LHI[k]);
+  return { fb: of('fb'), ig: of('ig') };
+}
 // التقدير بيمشي بـ 85% من السرعة الحقيقية (تقدير متحفّظ): لما الرقم الحقيقي ييجي غالبًا بيبقى أعلى، فالعدّاد يعدّ له ويحتفل
 // بدل ما يبطّأ يستنى. وكده الرقم المعروض عمره ما بيسبق المشاهدات الحقيقية بكتير.
 const VK = .85;
